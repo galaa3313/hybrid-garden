@@ -70,7 +70,7 @@ a{color:inherit}
 /* Гарчгийн блок */
 .hero-text{position:absolute;left:clamp(16px,5vw,64px);bottom:clamp(90px,14vh,150px);max-width:560px;color:#fff;z-index:3}
 /* Гарчгийн хэсэг цэгүүдийг хаахгүй — зөвхөн товчнууд дарагдана */
-.hero-text{pointer-events:none}.hero-text a,.hero-text button{pointer-events:auto}
+.hero-text{pointer-events:none;width:max-content;max-width:min(560px,calc(100% - 32px))}.hero-text a,.hero-text button{pointer-events:auto}
 /* Жижиг дээд мөр */
 .kicker{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#d9ef9f}
 /* Том гарчиг */
@@ -200,9 +200,11 @@ footer b{color:#fff}
 #paneEx{flex-direction:column}
 /* Том зураг */
 .stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#222}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+.stage{perspective:1400px;cursor:grab;touch-action:none}
+/* Зургийн хэмжээ, байрлалыг "эргэн харах" хөдөлгүүр (makeLook) тооцоолно */
+.stage img{position:absolute;opacity:0;transition:opacity .8s;will-change:transform;user-select:none;-webkit-user-drag:none;max-width:none}
 /* Идэвхтэй зураг аажуухан томорно (Ken Burns хөдөлгөөн) */
-.stage img.on{opacity:1;animation:kb 14s ease-out forwards}
+.stage img.on{opacity:1}
 @keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08)}}
 /* Жижиг зургуудын мөр */
 .strip{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#fff}
@@ -251,11 +253,24 @@ footer b{color:#fff}
 .in-grid span{position:absolute;left:10px;bottom:10px;background:rgba(20,28,18,.72);color:#fff;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:20px}
 
 /* ===== 12. ЗУРАГ ТОМРУУЛЖ ҮЗЭХ ЦОНХ (lightbox) ===== */
-#lb{position:fixed;inset:0;z-index:95;background:rgba(10,12,10,.96);display:none;touch-action:none}
+#lb{position:fixed;inset:0;z-index:95;background:#0c0f0b;display:none;touch-action:none;overflow:hidden;perspective:1400px;cursor:grab}
 #lb.on{display:block}
 /* Том зураг — дарахад 2 дахин томорно */
-#lbImg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transition:transform .35s;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
-#lb.zoom #lbImg{cursor:zoom-out}
+/* Том зураг дэлгэцийг дүүргэнэ, хөдөлгөөнийг makeLook удирдана */
+#lbImg{position:absolute;max-width:none;will-change:transform;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .45s}
+#lbImg.ready{opacity:1}
+/* Чирэх үеийн гарын дүрс */
+#lb.grab,.stage.grab{cursor:grabbing}
+/* "Чирж эргэн харна" заавар */
+.look-hint{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:30px;pointer-events:none;transition:opacity .6s;white-space:nowrap;z-index:2}
+/* Утсаа хазайлгаж харах товч */
+#gyroBtn{position:absolute;left:14px;top:14px;border:0;border-radius:30px;padding:10px 14px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:13px;display:none;z-index:3}
+/* Загварын цонх нээгдэх хөдөлгөөн */
+#model.on{animation:mIn .55s ease-out}
+@keyframes mIn{from{opacity:0;transform:scale(1.04)}}
+/* Нүүрээс нисэж орох үед гарчиг, цэгүүд алга болно */
+#home .hero-text,#home #heroSpots,#home .shade,#home .scroll-hint{transition:opacity .5s}
+#home.flying .hero-text,#home.flying #heroSpots,#home.flying .shade,#home.flying .scroll-hint{opacity:0}
 /* Тайлбар мөр */
 #lbCap{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.5);padding:8px 16px;border-radius:30px;font-size:14px;font-weight:600;white-space:nowrap}
 /* Сум товчнууд, хаах товч */
@@ -312,8 +327,7 @@ footer b{color:#fff}
 #lbStrip button.act{border-color:var(--sun);opacity:1}
 #lbStrip img{width:100%;height:100%;object-fit:cover}
 /* Томруулах цонхонд зураг аажуухан хөдөлнө (амьд мэдрэмж) */
-#lb:not(.zoom) #lbImg.kb{animation:lbkb 12s ease-in-out infinite alternate}
-@keyframes lbkb{from{transform:scale(1)}to{transform:scale(1.06) translateX(-1.5%)}}
+
 /* Загвар хооронд шилжих сумнууд */
 .mnav{display:flex;gap:6px}
 .mnav button{border:0;background:#ebe7da;height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:13px}
@@ -504,7 +518,9 @@ footer b{color:#fff}
 
 <!-- ===== ЗУРАГ ТОМРУУЛАХ ЦОНХ ===== -->
 <div id="lb">
-  <img id="lbImg" alt="">
+  <img id="lbImg" alt="" draggable="false">
+  <div class="look-hint" id="lbHint">⟷ Чирж эсвэл хулганаа хөдөлгөж эргэн харна</div>
+  <button id="gyroBtn">📱 Утсаа хазайлгаж харах</button>
   <button class="lbb" id="lbPrev" aria-label="Өмнөх">‹</button>
   <button class="lbb" id="lbNext" aria-label="Дараах">›</button>
   <button id="lbClose" aria-label="Хаах">×</button>
@@ -604,12 +620,15 @@ const SITE = [
   ['site-parking','Зогсоол, теннисний талбай','g-l'],['site-court2','Спорт талбай','g-l']
 ];
 // Нүүрний агаарын зураг дээрх цэгүүд (зургийн % байрлал)
+// Загвар бүрийн цэг — дарахад тэр байшин руу нисэж орно
 const HERO_SPOTS = [
-  {n:'Спорт талбай', x:38, y:61, imgs:['site-court','site-court2']},
-  {n:'Хүүхдийн тоглоомын талбай', x:57, y:55, imgs:['site-playground','site-plaza']},
-  {n:'Зогсоол', x:24, y:70, imgs:['site-parking']},
-  {n:'Хувийн хаус · 142 / 153.2 м²', x:44, y:51, model:'h153'},
-  {n:'Таунхаус · 54.3 / 65 м²', x:62, y:66, model:'t65'}
+  {n:'Хаус 153.2 м²', x:59, y:43.5, model:'h153'},
+  {n:'Хаус 142 м²', x:46.5, y:50.5, model:'h142'},
+  {n:'Таунхаус 65 м²', x:47, y:73.5, model:'t65'},
+  {n:'Таунхаус 54.3 м²', x:73, y:49.5, model:'t54'},
+  {n:'Спорт талбай', x:46.5, y:62, imgs:['site-court','site-court2']},
+  {n:'Тоглоомын талбай', x:57.5, y:56, imgs:['site-playground','site-plaza']},
+  {n:'Зогсоол', x:24, y:70, imgs:['site-parking']}
 ];
 
 // ================================================================
@@ -649,7 +668,7 @@ const aerial = $('#aerial'), heroSpots = $('#heroSpots');
 HERO_SPOTS.forEach(s => {
   const pk = s.imgs ? s.imgs[0] : MODELS.find(m => m.id === s.model).cover; // урьдчилан харуулах зураг
   const b = el('button', 'hs', `<i></i><span>${s.n}</span><div class="pv"><img src="${img(pk, true)}" alt=""></div>`); // цэг товч + жижиг зураг
-  b.onclick = () => s.model ? openModel(s.model) : openLB(s.imgs, 0); // загвар эсвэл зураг нээнэ
+  b.onclick = () => flyTo(s, () => s.model ? openModel(s.model) : openLB(s.imgs, 0)); // нисэж ороод загвар эсвэл зураг нээнэ
   heroSpots.appendChild(b); s.el = b;
 });
 function placeHero(){
@@ -667,6 +686,22 @@ function placeHero(){
   });
 }
 aerial.complete ? placeHero() : aerial.addEventListener('load', placeHero); // зураг ачаалмагц
+// Нисэж орох — Томьёо: цэгийн байрлал = томруулах төв (transform-origin) + scale(3.4) = тэр байшин руу ойртох
+function flyTo(s, then){
+  const home = $('#home'), x = parseFloat(s.el.style.left), y = parseFloat(s.el.style.top);
+  aerial.style.animation = 'none';                                       // аажуу хөдөлгөөнийг зогсооно
+  aerial.style.transformOrigin = `${x}px ${y}px`;                        // цэг дээр төвлөрнө
+  aerial.style.transition = 'transform 1.1s cubic-bezier(.55,0,.35,1), filter 1.1s';
+  home.classList.add('flying');                                          // гарчиг, цэгүүдийг нууна
+  requestAnimationFrame(() => { aerial.style.transform = 'scale(3.4)'; aerial.style.filter = 'blur(1.5px) brightness(1.1)'; });
+  setTimeout(() => {
+    then();                                                              // загвар эсвэл зургийг нээнэ
+    setTimeout(() => {                                                   // нүүрийг анхны байдалд нь буцаана
+      aerial.style.transition = 'none'; aerial.style.transform = ''; aerial.style.filter = ''; aerial.style.animation = '';
+      home.classList.remove('flying');
+    }, 600);
+  }, 950);
+}
 addEventListener('resize', placeHero);                                      // цонхны хэмжээ өөрчлөгдөхөд
 
 // ================================================================
@@ -697,6 +732,89 @@ SITE.forEach(([k, c, size], i) => {
   b.onclick = () => openLB(siteKeys, i);   // томруулж үзнэ
   sg.appendChild(b);
 });
+
+// ================================================================
+// 5b. "ЭРГЭН ХАРАХ" ХӨДӨЛГҮҮР — зураг дэлгэцээс 16% том, хүн толгойгоо эргүүлж буй мэт хөдөлнө
+//     Томьёо: шилжилт = −байрлал (−1…1) × илүүдэл өргөн/2;  эргэлт = байрлал × 2.5°
+//     Удирдах 4 арга: хулгана хөдөлгөх, чирэх, утас хазайлгах, юу ч хийхгүй бол өөрөө аажуухан
+// ================================================================
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;   // компьютерын хулгана эсэх
+const clamp1 = v => Math.max(-1, Math.min(1, v));                      // −1…1 хооронд барина
+function makeLook(box){
+  const L = {img:null, cur:0, tgt:0, cy:0, ty:0, last:-1e9, drag:null, wasDrag:false, mx:0, my:0};
+  // Зургийн хэмжээг дэлгэцэд тааруулах (cover × 1.16)
+  L.layout = () => {
+    const im = L.img; if (!im || !im.naturalWidth) return;
+    const cw = box.clientWidth, ch = box.clientHeight;
+    const k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight) * 1.16; // хажуу тийш харах нөөц зай
+    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    L.mx = (w - cw) / 2; L.my = (h - ch) / 2;                            // хэр хол харж болох
+    Object.assign(im.style, {width: w + 'px', height: h + 'px', left: (cw - w) / 2 + 'px', top: (ch - h) / 2 + 'px'});
+  };
+  // Шинэ зураг оноох
+  L.set = im => {
+    L.img = im; L.cur = L.tgt = L.cy = L.ty = 0;
+    if (im.complete && im.naturalWidth) L.layout(); else im.addEventListener('load', L.layout, {once:true});
+  };
+  // Чирэх эхлэл
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;                              // товч дээр бол тооцохгүй
+    L.drag = {x:e.clientX, y:e.clientY, t:L.tgt, ty:L.ty, moved:false}; L.wasDrag = false;
+    box.classList.add('grab');
+  });
+  addEventListener('pointermove', e => {
+    if (L.drag) {                                                        // чирж байна: зургийг хуруугаа дагуулна
+      const dx = e.clientX - L.drag.x, dy = e.clientY - L.drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) L.drag.moved = true;
+      L.tgt = clamp1(L.drag.t - dx / (L.mx || 1)); L.ty = clamp1(L.drag.ty - dy / (L.my || 1));
+      L.last = performance.now();
+    } else if (fine && box.contains(e.target)) {                         // хулгана хөдөлгөж байна
+      const r = box.getBoundingClientRect();
+      L.tgt = clamp1(((e.clientX - r.left) / r.width - .5) * 1.7);
+      L.ty = clamp1(((e.clientY - r.top) / r.height - .5) * 1.2);
+      L.last = performance.now();
+    }
+  });
+  addEventListener('pointerup', () => { if (L.drag) { L.wasDrag = L.drag.moved; L.drag = null; box.classList.remove('grab'); } });
+  // Кадр бүрт зургийг зорилт руу зөөлөн ойртуулна
+  L.tick = t => {
+    if (!L.img) return;
+    if (t - L.last > 2500 && !L.drag) {                                  // 2.5 сек юу ч хийгээгүй бол
+      L.tgt = Math.sin(t / 4200) * .6; L.ty = Math.sin(t / 6500) * .2;   // өөрөө аажуухан хоёр тийш харна
+    }
+    L.cur += (L.tgt - L.cur) * .06; L.cy += (L.ty - L.cy) * .06;         // зөөлөн дагах
+    L.img.style.transform = `translate3d(${(-L.cur * L.mx).toFixed(1)}px,${(-L.cy * L.my).toFixed(1)}px,0) rotateY(${(L.cur * 2.5).toFixed(2)}deg)`;
+  };
+  return L;
+}
+const lookStage = makeLook($('#stage')), lookLB = makeLook($('#lb'));
+// Нэг давталтаар хоёуланг нь шинэчилнэ (харагдаж байгаа үед л)
+(function loop(t){
+  if ($('#lb').classList.contains('on')) lookLB.tick(t);
+  else if ($('#model').classList.contains('on') && $('#paneEx').classList.contains('on')) lookStage.tick(t);
+  requestAnimationFrame(loop);
+})(0);
+addEventListener('resize', () => { lookStage.layout(); lookLB.layout(); });
+// Утас хазайлгаж харах — gamma: зүүн/баруун хазайлт (градус)
+let gyroOn = false;
+function onTilt(e){
+  if (e.gamma == null) return;
+  const L = $('#lb').classList.contains('on') ? lookLB : lookStage;
+  L.tgt = clamp1(e.gamma / 25); L.ty = clamp1(((e.beta || 45) - 45) / 30); L.last = performance.now();
+}
+const gyroBtn = $('#gyroBtn');
+if (!fine && 'DeviceOrientationEvent' in window) gyroBtn.style.display = 'block'; // зөвхөн утсан дээр харуулна
+if (!fine) $('#lbHint').textContent = '⟷ Хуруугаараа чирж эргэн харна';     // утсан дээрх заавар
+gyroBtn.onclick = async e => {
+  e.stopPropagation();
+  try {
+    if (DeviceOrientationEvent.requestPermission) {                      // iPhone зөвшөөрөл асууна
+      if (await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+    }
+    if (!gyroOn) addEventListener('deviceorientation', onTilt);
+    gyroOn = true; gyroBtn.textContent = '📱 Хазайлгаж харж байна'; toast('Утсаа зүүн, баруун тийш хазайлгаарай');
+  } catch { toast('Энэ төхөөрөмж дээр боломжгүй — хуруугаараа чирнэ үү'); }
+};
 
 // ================================================================
 // 6. ЗАГВАРЫН ЦОНХ — гадна / план / дотор
@@ -739,7 +857,8 @@ function setTab(t){
   ['Ex','Plan','In'].forEach(n => $('#pane' + n).classList.toggle('on', n === t));                     // хуудас харуулах
   if (t === 'Plan') requestAnimationFrame(fitPlan);                     // планы хэмжээг шинэчилнэ
   clearInterval(exTimer);
-  if (t === 'Ex') exTimer = setInterval(() => showEx(exIx + 1), 6000);   // 6 секунд тутам дараагийн зураг
+  if (t === 'Ex') exTimer = setInterval(() => { if (performance.now() - lookStage.last > 6000) showEx(exIx + 1); }, 7000); // хэрэглэгч харж байхад солихгүй
+  if (t === 'Ex') requestAnimationFrame(lookStage.layout);               // хэмжээг шинэчилнэ
 }
 
 // --- 6a. Гадна үзэмж ---
@@ -751,14 +870,14 @@ function buildEx(){
     t.onclick = () => { showEx(i); setTab('Ex'); };
     sp.appendChild(t);
   });
-  st.onclick = () => openLB(cur.ex, exIx);                               // том зураг дээр дарвал томруулна
+  st.onclick = () => { if (!lookStage.wasDrag) openLB(cur.ex, exIx); };  // чираагүй, зүгээр дарсан бол бүтэн дэлгэцээр
   showEx(0);
 }
 function showEx(i){
   exIx = (i + cur.ex.length) % cur.ex.length;                            // тойрог давталт
   document.querySelectorAll('#stage img').forEach((e, j) => {
     e.classList.remove('on'); void e.offsetWidth;                         // хөдөлгөөнийг дахин эхлүүлнэ
-    if (j === exIx) e.classList.add('on');
+    if (j === exIx) { e.classList.add('on'); lookStage.set(e); }         // идэвхтэй зургийг хөдөлгүүрт өгнө
   });
   document.querySelectorAll('#strip button').forEach((e, j) => e.classList.toggle('act', j === exIx));
 }
@@ -845,18 +964,19 @@ function buildIn(){
 // 7. ЗУРАГ ТОМРУУЛАХ ЦОНХ — сум, гар, хуруугаар шударч солино
 // ================================================================
 const lb = $('#lb'), lbImg = $('#lbImg');
-let lbList = [], lbIx = 0, lbOpenedHash = false;
+let lbList = [], lbIx = 0;
 function openLB(list, i){
   lbList = list; lbIx = i; showLB();
   lb.classList.add('on');
   history.pushState({lb:1}, '', location.hash || '#');                  // "буцах" товчоор хаагдана
 }
-function closeLB(){ lb.classList.remove('on', 'zoom'); lbImg.style.transform = ''; }
+function closeLB(){ lb.classList.remove('on'); }
 function showLB(){
   lbIx = (lbIx + lbList.length) % lbList.length;                         // тойрог
-  lb.classList.remove('zoom'); lbImg.style.transform = '';
+  lbImg.classList.remove('ready');                                       // солих үед бүдгэрнэ
+  lbImg.onload = () => { lookLB.set(lbImg); lbImg.classList.add('ready'); }; // ачаалмагц тааруулж харуулна
   lbImg.src = img(lbList[lbIx]);                                          // том зураг
-  lbImg.classList.remove('kb'); void lbImg.offsetWidth; lbImg.classList.add('kb'); // аажуухан хөдөлгөөнийг дахин эхлүүлнэ
+  const h = $('#lbHint'); h.style.opacity = 1; clearTimeout(h._t); h._t = setTimeout(() => h.style.opacity = 0, 3000); // заавар 3 сек
   const st = $('#lbStrip'); st.innerHTML = '';                            // доод жижиг зургууд
   if (lbList.length > 1) lbList.forEach((k, i) => {
     const b = el('button', i === lbIx ? 'act' : '', `<img src="${img(k, true)}" alt="">`);
@@ -871,23 +991,7 @@ function showLB(){
 $('#lbPrev').onclick = e => { e.stopPropagation(); lbIx--; showLB(); };
 $('#lbNext').onclick = e => { e.stopPropagation(); lbIx++; showLB(); };
 $('#lbClose').onclick = () => history.back();
-// Зураг дээр дарвал 2 дахин томруулна, дарсан цэг рүү ойртоно
-lbImg.onclick = e => {
-  if (moved) return;                                                      // шударсан бол тооцохгүй
-  lbImg.classList.remove('kb');                                          // томруулахад хөдөлгөөнийг зогсооно
-  if (lb.classList.toggle('zoom')) {
-    const r = lbImg.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; // дарсан цэг
-    lbImg.style.transform = `scale(2) translate(${-px * 50}%, ${-py * 50}%)`;
-  } else lbImg.style.transform = '';
-};
-// Хуруугаар зүүн/баруун шударч солих
-let sx = 0, moved = false;
-lb.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
-lb.addEventListener('pointerup', e => {
-  const dx = e.clientX - sx;
-  if (Math.abs(dx) > 50 && !lb.classList.contains('zoom') && lbList.length > 1) { moved = true; lbIx += dx < 0 ? 1 : -1; showLB(); }
-});
+// Зураг солих: сум, доод жижиг зургууд, гарын ← → (чирэх нь эргэн харахад зориулагдсан)
 // Гарын товчлуур: ← → солих, Esc хаах
 addEventListener('keydown', e => {
   if (lb.classList.contains('on')) {
