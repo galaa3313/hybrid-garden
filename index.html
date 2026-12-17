@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<!-- Монгол кирилл үсэг зөв харагдах кодчилол -->
+<meta charset="utf-8">
+<!-- Утас, таблетын дэлгэцэнд тааруулна -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Хөтчийн табын нэр -->
+<title>Hybrid Garden · Эрдэнэт — Дулаан амьдрал, ухаалаг хэмнэлт</title>
+<!-- Claude дээр хайхад зориулсан тайлбар -->
+<meta name="claude:search" content="Hybrid Garden хаус, таунхаусын хотхоны борлуулалтын вэб сайт. Агаарын зураг дээрх цэгүүдээр орчныг үзэж, 4 загварын гадна рендер, давхар бүрийн план, өрөө бүрийн интерьер зургийг сонгож үзнэ. Ногоон, цайвар өнгөтэй үл хөдлөх хөрөнгийн танилцуулга, үзлэг товлох формтой.">
+<!-- Хайлтын систем, фэйсбүүкт харагдах товч тайлбар -->
+<meta name="description" content="Hybrid Garden — Эрдэнэт хотод 65 айлын хаус, таунхаусын хотхон. 4 загвар: 153.2, 142, 65, 54.3 м².">
+<!-- Утасны дээд мөрний өнгө -->
+<meta name="theme-color" content="#f7f4ec">
+<style>
+/* ===== 1. ӨНГӨ, ҮСГИЙН ҮНДСЭН ТОХИРГОО ===== */
+:root{
+  --green:#2f6b35;      /* үндсэн ногоон — брэндийн өнгө */
+  --leaf:#86bf3e;       /* тод навчны ногоон — товч, тэмдэг */
+  --sun:#f2b632;        /* нарны шар — "дулаан" санаа */
+  --cream:#f7f4ec;      /* цайвар цөцгий — дэвсгэр */
+  --ink:#1d261d;        /* бараан текст */
+  --muted:#5d6b5c;      /* бүдэг текст */
+  --line:rgba(29,38,29,.12); /* нимгэн зураас */
+  --r:18px;             /* булангийн дугуйрал */
+}
+/* Бүх элементийн хэмжээг хүрээтэй нь тооцно */
+*{box-sizing:border-box}
+/* Хуудас: зөөлөн гүйлгэлт */
+html{scroll-behavior:smooth}
+/* Үндсэн фонт, өнгө */
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased}
+/* Зураг контейнераас хэтрэхгүй */
+img{max-width:100%;display:block}
+/* Товчны үндсэн хэв маяг */
+button{font:inherit;cursor:pointer}
+/* Холбоосын өнгө */
+a{color:inherit}
+
+/* ===== 2. ДЭЭД ЦЭС ===== */
+/* Дээд мөр — хуудсыг гүйлгэхэд дээрээ үлдэнэ */
+#topbar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px clamp(16px,4vw,40px);transition:background .3s,box-shadow .3s}
+/* Гүйлгэсний дараа цагаан дэвсгэртэй болно */
+#topbar.solid{background:rgba(247,244,236,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+/* Лого */
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:15px;text-decoration:none;color:#fff;transition:color .3s}
+/* Цагаан дэвсгэр дээр лого бараан */
+#topbar.solid .logo{color:var(--ink)}
+/* Логоны навч дүрс */
+.logo svg{width:30px;height:30px}
+/* Цэсний холбоосууд */
+#nav{display:flex;gap:22px;margin-left:auto}
+#nav a{text-decoration:none;font-size:14px;font-weight:600;color:#fff;opacity:.9;transition:color .3s}
+#topbar.solid #nav a{color:var(--ink)}
+/* "Үзлэг товлох" товч */
+.cta{border:0;border-radius:40px;padding:11px 20px;background:var(--sun);color:#1d1d1d;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(242,182,50,.35)}
+/* Утсан дээр цэсийг нууна */
+@media (max-width:820px){#nav{display:none}.cta{margin-left:auto}}
+
+/* ===== 3. НҮҮР ХЭСЭГ — ХОТХОНЫ АГААРААС ХАРСАН ЗУРАГ ===== */
+/* Бүтэн дэлгэцийн хэсэг */
+#home{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#24301f}
+/* Агаарын зураг — дэлгэцийг бүрэн хучина */
+#home .aerial{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 40s ease-in-out infinite alternate}
+/* Зураг маш аажуухан томорч, жижгэрнэ */
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
+/* Текст уншигдахын тулд зүүн тал, дээд талыг бараанаар сүүдэрлэнэ */
+#home .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,22,13,.78) 0%,rgba(15,22,13,.35) 45%,rgba(15,22,13,0) 70%),linear-gradient(180deg,rgba(15,22,13,.5),rgba(15,22,13,0) 25%);pointer-events:none}
+/* Гарчгийн блок */
+.hero-text{position:absolute;left:clamp(16px,5vw,64px);bottom:clamp(90px,14vh,150px);max-width:560px;color:#fff;z-index:3}
+/* Гарчгийн хэсэг цэгүүдийг хаахгүй — зөвхөн товчнууд дарагдана */
+.hero-text{pointer-events:none}.hero-text a,.hero-text button{pointer-events:auto}
+/* Жижиг дээд мөр */
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#d9ef9f}
+/* Том гарчиг */
+.hero-text h1{font-size:clamp(44px,8vw,92px);line-height:.95;margin:12px 0 10px;letter-spacing:-.02em}
+/* Уриа үг */
+.hero-text p{font-size:clamp(17px,2vw,21px);margin:0 0 24px;opacity:.92}
+/* Тоон үзүүлэлтүүдийн мөр */
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+/* Нэг үзүүлэлт */
+.stat{padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;opacity:.85}
+/* Нүүр хэсгийн товчнууд */
+.hero-btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;border-radius:40px;padding:13px 22px;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+/* Агаарын зураг дээрх цэгүүдийн давхарга */
+#heroSpots{position:absolute;inset:0;z-index:2;pointer-events:none}
+/* Зураг дээрх нэг цэг (hotspot) */
+.hs{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:0;display:flex;align-items:center;gap:8px}
+/* Цэгийн гэрэлтэх дугуй */
+.hs i{width:18px;height:18px;border-radius:50%;background:var(--sun);border:3px solid #fff;flex:none;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:pulse 2.2s infinite}
+/* Цэгийн нэр */
+.hs span{background:rgba(20,28,18,.78);color:#fff;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:30px;white-space:nowrap;transition:background .2s}
+.hs:hover span{background:var(--green)}
+/* Лугших хөдөлгөөн */
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+/* Доош гүйлгэх заавар */
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:#fff;font-size:12px;letter-spacing:.15em;opacity:.8;z-index:3;text-decoration:none}
+/* Утсан дээр цэгүүд гарчигтай давхцахгүйн тулд нууна, гарчгийг доош нь */
+@media (max-width:700px){#heroSpots{display:none}.hero-text{bottom:70px}#home .shade{background:linear-gradient(0deg,rgba(15,22,13,.85) 0%,rgba(15,22,13,.2) 60%,rgba(15,22,13,.4) 100%)}}
+
+/* ===== 4. ЕРӨНХИЙ ХЭСГИЙН ЗАГВАР ===== */
+/* Хэсэг бүрийн дотор зай */
+section.block{padding:clamp(64px,10vw,120px) clamp(16px,5vw,64px)}
+/* Хэсгийн гарчгийн бүлэг */
+.head{max-width:760px;margin-bottom:36px}
+.head .kicker{color:var(--green)}
+.head h2{font-size:clamp(30px,4.5vw,48px);margin:10px 0 12px;letter-spacing:-.01em;line-height:1.08}
+.head p{color:var(--muted);font-size:17px;line-height:1.6;margin:0}
+
+/* ===== 5. ЗАГВАРУУДЫН КАРТ ===== */
+/* 4 картыг торон байдлаар байрлуулна */
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+/* Нэг загварын карт */
+.model{border:0;padding:0;text-align:left;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 10px 30px rgba(29,38,29,.08);transition:transform .25s,box-shadow .25s;color:inherit}
+.model:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(29,38,29,.14)}
+/* Картын зураг */
+.model .ph{aspect-ratio:4/3;overflow:hidden;position:relative}
+.model .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.model:hover .ph img{transform:scale(1.05)}
+/* Зураг дээрх м² тэмдэг */
+.model .tag{position:absolute;left:12px;top:12px;background:var(--sun);color:#1d1d1d;font-weight:800;padding:6px 12px;border-radius:30px;font-size:14px}
+/* Картын бичвэр */
+.model .tx{padding:18px 20px 20px}
+.model h3{margin:0 0 6px;font-size:20px}
+.model .sub{color:var(--muted);font-size:14px}
+/* Жижиг үзүүлэлтүүд (давхар, өрөө) */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;background:#eef3e4;color:var(--green)}
+/* "Дэлгэрэнгүй" бичвэр */
+.more{margin-top:14px;font-weight:700;color:var(--green);font-size:14px}
+
+/* ===== 6. ХОТХОНЫ ЗУРГИЙН ЦОМОГ ===== */
+.gallery{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+/* Цомгийн нэг зураг */
+.gallery button{border:0;padding:0;border-radius:14px;overflow:hidden;position:relative;background:#ddd;aspect-ratio:3/2}
+.gallery button img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gallery button:hover img{transform:scale(1.05)}
+/* Зурган дээрх тайлбар */
+.gallery button span{position:absolute;left:10px;bottom:10px;background:rgba(20,28,18,.72);color:#fff;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:20px}
+/* Том, жижиг зургийн өргөн (12 баганат тор) */
+.g-l{grid-column:span 6}.g-m{grid-column:span 4}.g-s{grid-column:span 3}
+@media (max-width:760px){.g-l,.g-m,.g-s{grid-column:span 12}}
+
+/* ===== 7. ДАВУУ ТАЛУУД ===== */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.feat{background:#fff;border-radius:var(--r);padding:22px;border:1px solid var(--line)}
+.feat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fff4d6;font-size:22px;margin-bottom:12px}
+.feat h4{margin:0 0 6px;font-size:17px}
+.feat p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+
+/* ===== 8. ХАРЬЦУУЛАХ ХҮСНЭГТ ===== */
+.tablewrap{overflow-x:auto;background:#fff;border-radius:var(--r);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tbody tr{cursor:pointer;transition:background .2s}
+tbody tr:hover{background:#f3f7ea}
+tbody tr:last-child td{border-bottom:0}
+
+/* ===== 9. БАЙРШИЛ ===== */
+.place{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.place img{border-radius:var(--r);width:100%;aspect-ratio:3/2;object-fit:cover}
+.place ul{list-style:none;padding:0;margin:0 0 22px}
+.place li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.place li b{min-width:86px;color:var(--green)}
+@media (max-width:860px){.place{grid-template-columns:1fr}}
+
+/* ===== 10. ХӨЛ ХЭСЭГ ===== */
+footer{background:var(--ink);color:#d6dcd2;padding:40px clamp(16px,5vw,64px);font-size:14px;line-height:1.8}
+footer b{color:#fff}
+
+/* ===== 11. ЗАГВАРЫН ДЭЛГЭРЭНГҮЙ ЦОНХ (бүтэн дэлгэц) ===== */
+#model{position:fixed;inset:0;z-index:80;background:var(--cream);display:none;flex-direction:column}
+#model.on{display:flex}
+/* Цонхны дээд мөр */
+.m-top{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.m-top h3{margin:0;font-size:20px}
+.m-top .sub{color:var(--muted);font-size:14px}
+/* Таб товчнууд: Гадна / План / Дотор */
+.tabs{display:flex;gap:6px;margin-left:auto;background:#ebe7da;padding:4px;border-radius:40px}
+.tabs button{border:0;background:none;padding:9px 16px;border-radius:30px;font-weight:700;font-size:14px;color:var(--muted)}
+.tabs button.act{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+/* Хаах товч */
+.close{border:0;background:#ebe7da;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1}
+/* Цонхны үндсэн хэсэг */
+.m-body{flex:1;min-height:0;position:relative}
+/* Таб бүрийн хуудас */
+.pane{position:absolute;inset:0;display:none}
+.pane.on{display:flex}
+/* Утсан дээр дээд мөрийг нягт болгоно */
+@media (max-width:700px){.tabs{margin-left:0;width:100%;justify-content:space-between}.tabs button{flex:1;padding:9px 6px}}
+
+/* --- Гадна үзэмжийн таб --- */
+#paneEx{flex-direction:column}
+/* Том зураг */
+.stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#222}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+/* Идэвхтэй зураг аажуухан томорно (Ken Burns хөдөлгөөн) */
+.stage img.on{opacity:1;animation:kb 14s ease-out forwards}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08)}}
+/* Жижиг зургуудын мөр */
+.strip{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#fff}
+.strip button{flex:none;width:120px;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:3px solid transparent;padding:0}
+.strip button.act{border-color:var(--leaf)}
+.strip img{width:100%;height:100%;object-fit:cover}
+
+/* --- Планы таб --- */
+#panePlan{gap:0}
+/* Зүүн тал: план зураг */
+.plan-area{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+/* Давхар сонгох товчнууд */
+.floors{display:flex;gap:6px}
+.floors button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 16px;font-weight:700;font-size:14px}
+.floors button.act{background:var(--green);color:#fff;border-color:var(--green)}
+/* План зургийн хүрээ — цэгүүдийг % -аар байрлуулахын тулд зурагтайгаа ижил хэмжээтэй */
+.plan-box{position:relative;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:12px}
+.plan-inner{position:relative;display:block}
+/* Планы өргөнийг JavaScript тооцоолно (fitPlan) */
+.plan-inner img{display:block;height:auto}
+/* План дээрх өрөөний цэг */
+.room{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.room i{width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid #fff;box-shadow:0 0 0 2px var(--green)}
+/* Зурагтай өрөөний цэг шар, лугшина */
+.room.has i{background:var(--sun);box-shadow:0 0 0 2px var(--sun);animation:pulse 2.2s infinite}
+.room span{background:rgba(255,255,255,.95);color:var(--ink);font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+/* Баруун тал: өрөөний жагсаалт */
+.rooms-side{width:300px;flex:none;border-left:1px solid var(--line);padding:20px;overflow-y:auto;background:#fff}
+.rooms-side h4{margin:0 0 4px}
+.rooms-side p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rlist button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font-weight:600;font-size:14px}
+.rlist button:hover{border-color:var(--leaf);background:#f6faee}
+.rlist button em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted)}
+/* Тайлбар хайрцаг (зураггүй өрөө, гонх гэх мэт) */
+#roomNote{margin-top:14px;padding:14px;border-radius:12px;background:#fff7e0;font-size:14px;line-height:1.5;display:none}
+@media (max-width:860px){#panePlan{flex-direction:column}.rooms-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:38%}}
+
+/* --- Дотор засалын таб --- */
+#paneIn{overflow-y:auto;padding:18px;display:none}
+#paneIn.on{display:block}
+.in-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.in-grid button{border:0;padding:0;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:3/2;background:#ddd}
+.in-grid img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.in-grid button:hover img{transform:scale(1.05)}
+.in-grid span{position:absolute;left:10px;bottom:10px;background:rgba(20,28,18,.72);color:#fff;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:20px}
+
+/* ===== 12. ЗУРАГ ТОМРУУЛЖ ҮЗЭХ ЦОНХ (lightbox) ===== */
+#lb{position:fixed;inset:0;z-index:95;background:rgba(10,12,10,.96);display:none;touch-action:none}
+#lb.on{display:block}
+/* Том зураг — дарахад 2 дахин томорно */
+#lbImg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transition:transform .35s;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+#lb.zoom #lbImg{cursor:zoom-out}
+/* Тайлбар мөр */
+#lbCap{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.5);padding:8px 16px;border-radius:30px;font-size:14px;font-weight:600;white-space:nowrap}
+/* Сум товчнууд, хаах товч */
+.lbb{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px}
+#lbPrev{left:14px}#lbNext{right:14px}
+#lbClose{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px}
+
+/* ===== 13. ҮЗЛЭГ ТОВЛОХ ЦОНХ ===== */
+#book{position:fixed;inset:0;z-index:99;background:rgba(15,20,14,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#book.on{display:flex}
+.book-card{background:#fff;border-radius:22px;padding:26px;width:min(440px,100%);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.book-card h3{margin:0 0 4px;font-size:22px}
+.book-card p{margin:0 0 18px;color:var(--muted);font-size:14px}
+.book-card label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.book-card input,.book-card select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fbfaf6}
+.book-btns{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.book-btns .btn{flex:1;justify-content:center}
+.btn.green{background:var(--green);color:#fff}
+.btn.plain{background:#efece3;color:var(--ink)}
+/* Жижиг мэдэгдэл (хуулсан гэх мэт) */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;font-size:14px;opacity:0;transition:.3s;z-index:120;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 14. САЙЖРУУЛАЛТ ===== */
+/* Гүйлгэхэд хэсгүүд доороос зөөлөн гарч ирнэ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+/* Нүүрний гарчиг ачаалахад дээш хөвж гарна */
+.hero-text>*{animation:up .9s both}
+.hero-text>*:nth-child(2){animation-delay:.12s}.hero-text>*:nth-child(3){animation-delay:.24s}
+.hero-text>*:nth-child(4){animation-delay:.36s}.hero-text>*:nth-child(5){animation-delay:.48s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+/* Нүүрний цэг дээр хулгана аваачихад жижиг зураг гарна */
+.hs .pv{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,6px);width:200px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s}
+.hs .pv img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.hs:hover .pv,.hs:focus-visible .pv{opacity:1;transform:translate(-50%,0)}
+/* Планы хажуу самбар дахь өрөөний зургийн урьдчилсан харагдац */
+#roomPrev{display:none;margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+#roomPrev.on{display:block}
+#roomPrev .big{position:relative;aspect-ratio:3/2;background:#ddd;cursor:zoom-in}
+#roomPrev .big img{width:100%;height:100%;object-fit:cover}
+#roomPrev .big b{position:absolute;left:10px;bottom:10px;background:rgba(20,28,18,.75);color:#fff;font-size:13px;padding:5px 10px;border-radius:20px}
+#roomPrev .row{display:flex;gap:6px;padding:8px;background:#faf9f4}
+#roomPrev .row button{flex:1;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:3/2;max-width:80px}
+#roomPrev .row button.act{border-color:var(--sun)}
+#roomPrev .row img{width:100%;height:100%;object-fit:cover}
+/* Сонгосон өрөөний цэг томорно */
+.room.sel i{transform:scale(1.45)}
+.room.sel span{background:var(--sun)}
+.rlist button.sel{border-color:var(--sun);background:#fff8e3}
+/* Томруулах цонхны доод жижиг зургууд */
+#lbStrip{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100% - 28px);overflow-x:auto;padding:4px}
+#lbStrip button{flex:none;width:64px;aspect-ratio:3/2;border-radius:6px;overflow:hidden;border:2px solid transparent;padding:0;opacity:.55}
+#lbStrip button.act{border-color:var(--sun);opacity:1}
+#lbStrip img{width:100%;height:100%;object-fit:cover}
+/* Томруулах цонхонд зураг аажуухан хөдөлнө (амьд мэдрэмж) */
+#lb:not(.zoom) #lbImg.kb{animation:lbkb 12s ease-in-out infinite alternate}
+@keyframes lbkb{from{transform:scale(1)}to{transform:scale(1.06) translateX(-1.5%)}}
+/* Загвар хооронд шилжих сумнууд */
+.mnav{display:flex;gap:6px}
+.mnav button{border:0;background:#ebe7da;height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:13px}
+/* Утсан дээр доод талд байнга харагдах товч */
+#mobBar{display:none}
+@media (max-width:700px){
+  #mobBar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;gap:8px;transition:transform .3s}
+  #mobBar.hide{transform:translateY(120%)}
+  #mobBar a,#mobBar button{flex:1;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  footer{padding-bottom:90px}
+  .mnav button span{display:none}
+}
+/* Гараар удирдахад тод хүрээ */
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* Хөдөлгөөн багасгах тохиргоотой хэрэглэгчдэд бүх хөдөлгөөнийг унтраана */
+/* Утсан дээр зураггүй өрөөний нэрийг нууж, давхцлыг багасгана */
+@media (max-width:700px){.room:not(.has) span{display:none}.room span{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== ДЭЭД ЦЭС ===== -->
+<header id="topbar">
+  <!-- Лого: навч + нэр -->
+  <a class="logo" href="#home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#86bf3e"/><path d="M9 21c0-7 5-12 14-12 0 9-5 14-12 14l-2-2Z" fill="#fff"/><path d="M10 22 18 14" stroke="#2f6b35" stroke-width="1.6" stroke-linecap="round"/></svg>
+    HYBRID GARDEN
+  </a>
+  <!-- Хэсгүүд рүү үсрэх холбоосууд -->
+  <nav id="nav">
+    <a href="#models">Загварууд</a>
+    <a href="#site">Хотхон</a>
+    <a href="#why">Давуу тал</a>
+    <a href="#place">Байршил</a>
+  </nav>
+  <!-- Үзлэг товлох товч -->
+  <button class="cta" data-book>Үзлэг товлох</button>
+</header>
+
+<!-- ===== НҮҮР ХЭСЭГ ===== -->
+<section id="home">
+  <!-- Хотхоны агаарын зураг -->
+  <img class="aerial" id="aerial" src="img/site-aerial.jpg" alt="Hybrid Garden хотхоны агаарын зураг">
+  <!-- Текст уншигдах сүүдэр -->
+  <div class="shade"></div>
+  <!-- Зураг дээрх цэгүүд JavaScript-ээр нэмэгдэнэ -->
+  <div id="heroSpots"></div>
+  <!-- Гарчиг, уриа, үзүүлэлт -->
+  <div class="hero-text">
+    <span class="kicker">● Эрдэнэт хот · Hybrid House</span>
+    <h1>Hybrid Garden</h1>
+    <p>Дулаан амьдрал, ухаалаг хэмнэлт.</p>
+    <div class="stats">
+      <div class="stat"><b>65</b><span>айл</span></div>
+      <div class="stat"><b>4</b><span>загвар</span></div>
+      <div class="stat"><b>3.4 га</b><span>талбай</span></div>
+      <div class="stat"><b>75 хоног</b><span>барих хугацаа</span></div>
+    </div>
+    <div class="hero-btns">
+      <a class="btn light" href="#models">Загвар сонгох →</a>
+      <button class="btn ghost" data-book>Үзлэг товлох</button>
+    </div>
+  </div>
+  <!-- Доош гүйлгэх заавар -->
+  <a class="scroll-hint" href="#models">ДООШ ГҮЙЛГЭХ ↓</a>
+</section>
+
+<!-- ===== ЗАГВАРУУД ===== -->
+<section class="block" id="models">
+  <div class="head reveal">
+    <span class="kicker">01 · Загварууд</span>
+    <h2>Гэр бүлдээ тохирох байшингаа сонгоорой</h2>
+    <p>Карт дээр дарж гадна үзэмж, давхар бүрийн план, өрөө бүрийн дотор засалыг үзнэ. План дээрх шар цэг дээр дарвал тухайн өрөөний зураг нээгдэнэ.</p>
+  </div>
+  <!-- Картууд JavaScript-ээр нэмэгдэнэ -->
+  <div class="reveal models" id="modelCards"></div>
+</section>
+
+<!-- ===== ХОТХОНЫ ОРЧИН ===== -->
+<section class="block" id="site" style="background:#eef1e6">
+  <div class="head reveal">
+    <span class="kicker">02 · Хотхон</span>
+    <h2>Ногоон орчин, хүүхдэд ээлтэй хотхон</h2>
+    <p>Спорт талбай, хүүхдийн тоглоомын талбай, ногоон зам, айл бүрт зогсоол. Хотхоны бүх дэд бүтэц бүрэн шийдэгдсэн.</p>
+  </div>
+  <!-- Зургийн цомог JavaScript-ээр нэмэгдэнэ -->
+  <div class="reveal gallery" id="siteGallery"></div>
+</section>
+
+<!-- ===== ДАВУУ ТАЛ ===== -->
+<section class="block" id="why">
+  <div class="head reveal">
+    <span class="kicker">03 · Яагаад Hybrid</span>
+    <h2>Өвөл дулаан, төлбөр хэмнэлттэй</h2>
+    <p>Hybrid House-ийн байшин бүр Монголын хатуу өвөлд зориулж дулаалга, нарны идэвхгүй халаалтыг хослуулсан.</p>
+  </div>
+  <div class="reveal feats">
+    <div class="feat"><div class="ic">☀️</div><h4>Нарны гонх</h4><p>Урд талын шилэн гонх нарны дулааныг хуримтлуулж, хүйтэн агаар гэрт шууд орохоос хамгаална.</p></div>
+    <div class="feat"><div class="ic">🧱</div><h4>Зузаан дулаалга</h4><p>Хана, суурь, дээвэр бүрэн дулаалгатай — халаалтын зардал мэдэгдэхүйц буурна.</p></div>
+    <div class="feat"><div class="ic">🔌</div><h4>Дэд бүтэц бэлэн</h4><p>Цэвэр, бохир ус, цахилгаан хотхоны хэмжээнд бүрэн татагдсан.</p></div>
+    <div class="feat"><div class="ic">🏗️</div><h4>75 хоногт барина</h4><p>Захиалга өгснөөс хойш 75 хоногийн дотор байшингаа хүлээн авна.</p></div>
+    <div class="feat"><div class="ic">💳</div><h4>Уян хатан төлбөр</h4><p>Ногоон зээл, хуваан төлөх болон бэлэн төлбөрийн нөхцөлтэй.</p></div>
+  </div>
+</section>
+
+<!-- ===== ХАРЬЦУУЛАХ ХҮСНЭГТ ===== -->
+<section class="block" id="compare" style="padding-top:0">
+  <div class="head reveal">
+    <span class="kicker">04 · Харьцуулах</span>
+    <h2>Загваруудыг нэг дор</h2>
+  </div>
+  <div class="reveal tablewrap">
+    <table>
+      <thead><tr><th>Загвар</th><th>Талбай</th><th>Давхар</th><th>Унтлагын өрөө</th><th>Угаалгын өрөө</th><th>Гараж</th><th>Тоо</th></tr></thead>
+      <!-- Мөрүүд JavaScript-ээр нэмэгдэнэ -->
+      <tbody id="compareRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== БАЙРШИЛ ===== -->
+<section class="block" id="place" style="background:#eef1e6">
+  <div class="reveal place">
+    <img src="img/site-location.jpg" alt="Hybrid Garden байршил" loading="lazy">
+    <div>
+      <div class="head" style="margin-bottom:18px">
+        <span class="kicker">05 · Байршил</span>
+        <h2>Эрдэнэт хот, Орхон аймаг</h2>
+      </div>
+      <ul>
+        <li><b>~6 км</b>Хотын төв, Амарын талбай хүртэл</li>
+        <li><b>150–200 м</b>20-р сургууль — хотхоны зүүн өмнө талд</li>
+        <li><b>~150 м</b>Гал унтраах, аврах 68-р анги</li>
+        <li><b>190 м</b>Төв зам хүртэл</li>
+      </ul>
+      <a class="btn green" href="https://maps.app.goo.gl/oLahm14qkZfEYPmN6" target="_blank" rel="noopener">📍 Газрын зураг дээр харах</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ХӨЛ ХЭСЭГ ===== -->
+<footer>
+  <b>Hybrid Garden</b> — Hybrid House ХХК-ийн төсөл<br>
+  Оффис: Министер тауэр, 10 давхар, 1006 тоот, Сүхбаатар дүүрэг, Улаанбаатар<br>
+  Имэйл: <a href="mailto:sales@hybridhouse.mn">sales@hybridhouse.mn</a> ·
+  <a href="https://www.facebook.com/profile.php?id=61558976319027" target="_blank" rel="noopener">Facebook</a><br>
+  <small style="opacity:.6">Зургууд нь төслийн загвар дүрслэл бөгөөд бодит байдлаас бага зэрэг ялгаатай байж болно.</small>
+</footer>
+
+<!-- ===== ЗАГВАРЫН ДЭЛГЭРЭНГҮЙ ЦОНХ ===== -->
+<div id="model" role="dialog" aria-modal="true">
+  <div class="m-top">
+    <div><h3 id="mName"></h3><div class="sub" id="mSub"></div></div>
+    <!-- Таб: гадна, план, дотор -->
+    <div class="tabs">
+      <button data-tab="Ex" class="act">Гадна үзэмж</button>
+      <button data-tab="Plan">План</button>
+      <button data-tab="In">Дотор засал</button>
+    </div>
+    <!-- Өмнөх, дараагийн загвар руу шилжих -->
+    <div class="mnav"><button id="mPrev" aria-label="Өмнөх загвар">‹ <span>Өмнөх</span></button><button id="mNext" aria-label="Дараагийн загвар"><span>Дараах</span> ›</button></div>
+    <button class="cta" id="mBook">Үзлэг товлох</button>
+    <button class="close" id="mClose" aria-label="Хаах">×</button>
+  </div>
+  <div class="m-body">
+    <!-- Гадна үзэмж: том зураг + жижиг зургууд -->
+    <div class="pane on" id="paneEx"><div class="stage" id="stage"></div><div class="strip" id="strip"></div></div>
+    <!-- План: давхар сонгох + цэгтэй план + өрөөний жагсаалт -->
+    <div class="pane" id="panePlan">
+      <div class="plan-area">
+        <div class="floors" id="floorBtns"></div>
+        <div class="plan-box"><div class="plan-inner" id="planInner"><img id="planImg" alt="План зураг"></div></div>
+      </div>
+      <aside class="rooms-side">
+        <h4>Өрөөнүүд</h4>
+        <p>Шар цэгтэй өрөөний дотор засалын зураг бий.</p>
+        <div class="rlist" id="roomList"></div>
+        <div id="roomNote"></div>
+        <!-- Сонгосон өрөөний зураг энд гарна -->
+        <div id="roomPrev"><div class="big" id="rpBig"><img id="rpImg" alt=""><b id="rpCap"></b></div><div class="row" id="rpRow"></div></div>
+      </aside>
+    </div>
+    <!-- Дотор засал: бүх интерьер зураг -->
+    <div class="pane" id="paneIn"><div class="in-grid" id="inGrid"></div></div>
+  </div>
+</div>
+
+<!-- ===== ЗУРАГ ТОМРУУЛАХ ЦОНХ ===== -->
+<div id="lb">
+  <img id="lbImg" alt="">
+  <button class="lbb" id="lbPrev" aria-label="Өмнөх">‹</button>
+  <button class="lbb" id="lbNext" aria-label="Дараах">›</button>
+  <button id="lbClose" aria-label="Хаах">×</button>
+  <div id="lbStrip"></div>
+  <div id="lbCap"></div>
+</div>
+
+<!-- ===== ҮЗЛЭГ ТОВЛОХ ЦОНХ ===== -->
+<div id="book">
+  <div class="book-card">
+    <h3>Үзлэг товлох</h3>
+    <p>Загвар байшинтай танилцах цагаа сонгоно уу. Имэйл нээгдэхгүй бол "Хуулах" дараад sales@hybridhouse.mn руу илгээнэ үү.</p>
+    <label for="bName">Таны нэр</label><input id="bName" autocomplete="name">
+    <label for="bPhone">Утасны дугаар</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel">
+    <label for="bModel">Сонирхож буй загвар</label><select id="bModel"></select>
+    <label for="bDate">Үзлэг хийх өдөр</label><input id="bDate" type="date">
+    <div class="book-btns">
+      <button class="btn green" id="bSend">Хүсэлт илгээх</button>
+      <button class="btn plain" id="bCopy">Хуулах</button>
+      <button class="btn plain" id="bClose">Хаах</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<!-- Утсан дээрх доод товчнууд -->
+<div id="mobBar"><a class="btn light" href="#models">Загварууд</a><button class="btn green" data-book>Үзлэг товлох</button></div>
+
+<script>
+'use strict'; // Алдааг хатуу шалгана
+
+// ================================================================
+// 1. ӨГӨГДӨЛ — загвар, өрөө, зураг бүгд энд. Шинэ зураг нэмэхдээ зөвхөн энд засна.
+//    Томьёо: x, y = план зургийн өргөн/өндрийн хувь (0–100)
+//    imgs = тухайн өрөөний зургийн нэрс (img/ хавтаст байгаа)
+// ================================================================
+const GONH = 'Гонх — урд талын шилэн хаалт. Нарны дулааныг хуримтлуулж, хүйтэн агаар гэрт шууд орохоос хамгаална.';
+const MODELS = [
+  {id:'h153', name:'Хувийн хаус 153.2 м²', short:'153.2 м²', type:'Хувийн хаус', area:'153.2', count:5, floorsN:2, beds:3, baths:2, garage:true,
+   cover:'h153-ex1', ex:['h153-ex1','h153-ex2','h153-ex3'],
+   floors:[
+    {label:'1 давхар', plan:'plan-h153-1f', rooms:[
+      {n:'Зочны өрөө', x:80, y:55, imgs:['h153-in1','h153-in2','h153-in4']},
+      {n:'Гал тогоо, хоолны хэсэг', x:78, y:22, imgs:['h153-in3']},
+      {n:'Угаалгын өрөө', x:52, y:25},
+      {n:'Шат', x:38, y:33},
+      {n:'Гараж', x:17, y:45},
+      {n:'Гонх', x:70, y:82, note:GONH}]},
+    {label:'2 давхар', plan:'plan-h153-2f', rooms:[
+      {n:'Мастер унтлагын өрөө', x:20, y:55, imgs:['h153-in6']},
+      {n:'Хүүхдийн өрөө', x:82, y:25, imgs:['h153-in5']},
+      {n:'Унтлагын өрөө', x:82, y:58, imgs:['h153-in7']},
+      {n:'Угаалгын өрөө', x:18, y:15},
+      {n:'Шат', x:48, y:30}]}]},
+  {id:'h142', name:'Хувийн хаус 142 м²', short:'142 м²', type:'Хувийн хаус', area:'142', count:4, floorsN:2, beds:3, baths:2, garage:true,
+   cover:'h142-ex1', ex:['h142-ex1','h142-ex2','h142-ex3'],
+   floors:[
+    {label:'1 давхар', plan:'plan-h142-1f', rooms:[
+      {n:'Зочны өрөө', x:82, y:40, imgs:['h142-in2','h142-in3','h142-in5']},
+      {n:'Гал тогоо, хоолны хэсэг', x:50, y:70, imgs:['h142-in4']},
+      {n:'Угаалгын өрөө', x:48, y:28},
+      {n:'Шат', x:52, y:9},
+      {n:'Гараж', x:18, y:45},
+      {n:'Гонх', x:78, y:84, note:GONH}]},
+    {label:'2 давхар', plan:'plan-h142-2f', rooms:[
+      {n:'Мастер унтлагын өрөө', x:80, y:20, imgs:['h142-in1']},
+      {n:'Унтлагын өрөө', x:85, y:62, imgs:['h142-in6']},
+      {n:'Хүүхдийн өрөө', x:48, y:74, imgs:['h142-in7','h142-in8']},
+      {n:'Угаалгын өрөө', x:52, y:27},
+      {n:'Шат', x:40, y:16}]}]},
+  {id:'t65', name:'Таунхаус 65 м²', short:'65 м²', type:'Таунхаус', area:'65', count:36, floorsN:2, beds:2, baths:1, garage:false,
+   cover:'t65-ex1', ex:['t65-ex1','t65-ex2','t65-ex3'],
+   floors:[
+    {label:'1 давхар', plan:'plan-t65-1f', rooms:[
+      {n:'Зочны өрөө', x:45, y:62, imgs:['t65-in1','t65-in2','t65-in3']},
+      {n:'Гал тогоо', x:24, y:32},
+      {n:'Угаалгын өрөө', x:62, y:22},
+      {n:'Шат', x:86, y:52},
+      {n:'Гонх', x:52, y:84, note:GONH}]},
+    {label:'2 давхар', plan:'plan-t65-2f', rooms:[
+      {n:'Хүүхдийн өрөө', x:25, y:22, imgs:['t65-in4']},
+      {n:'Унтлагын өрөө', x:32, y:62, imgs:['t65-in5']},
+      {n:'Шат', x:85, y:38}]}]},
+  {id:'t54', name:'Таунхаус 54.3 м²', short:'54.3 м²', type:'Таунхаус', area:'54.3', count:20, floorsN:1, beds:1, baths:1, garage:false,
+   cover:'t54-ex1', ex:['t54-ex1','t54-ex2','t54-ex3'],
+   floors:[
+    {label:'1 давхар', plan:'plan-t54-1f', rooms:[
+      {n:'Зочны өрөө', x:70, y:60, imgs:['t54-in2','t54-in4']},
+      {n:'Гал тогоо, хоолны хэсэг', x:33, y:34, imgs:['t54-in3','t54-in5']},
+      {n:'Унтлагын өрөө', x:27, y:76, imgs:['t54-in1']},
+      {n:'Угаалгын өрөө', x:84, y:28},
+      {n:'Гонх', x:62, y:90, note:GONH}]}]}
+];
+// Хотхоны орчны зургууд: [файл, тайлбар, хэмжээ]
+const SITE = [
+  ['site-overview','Хотхоны ерөнхий төлөвлөгөө','g-l'],['site-plaza','Төв талбай, амрах сандал','g-l'],
+  ['site-court','Сагсан бөмбөгийн талбай','g-m'],['site-playground','Хүүхдийн тоглоомын талбай','g-m'],['site-street','Ногоон гудамж','g-m'],
+  ['site-parking','Зогсоол, теннисний талбай','g-l'],['site-court2','Спорт талбай','g-l']
+];
+// Нүүрний агаарын зураг дээрх цэгүүд (зургийн % байрлал)
+const HERO_SPOTS = [
+  {n:'Спорт талбай', x:38, y:61, imgs:['site-court','site-court2']},
+  {n:'Хүүхдийн тоглоомын талбай', x:57, y:55, imgs:['site-playground','site-plaza']},
+  {n:'Зогсоол', x:24, y:70, imgs:['site-parking']},
+  {n:'Хувийн хаус · 142 / 153.2 м²', x:44, y:51, model:'h153'},
+  {n:'Таунхаус · 54.3 / 65 м²', x:62, y:66, model:'t65'}
+];
+
+// ================================================================
+// 2. ТУСЛАХ ФУНКЦҮҮД
+// ================================================================
+const $ = s => document.querySelector(s);              // нэг элемент олох
+const img = (k, t) => `img/${k}${t ? '-t' : ''}.jpg`; // зургийн зам: t=true бол жижиг хувилбар
+const el = (tag, cls, html) => {                        // шинэ элемент үүсгэх
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+};
+// Зургийн нэрээс тайлбар гаргах (өрөөний нэрээр)
+const caption = {};
+MODELS.forEach(m => {
+  m.ex.forEach((k, i) => caption[k] = `${m.name} · Гадна үзэмж ${i + 1}`);   // гадна зураг
+  m.floors.forEach(f => f.rooms.forEach(r => (r.imgs || []).forEach(k => caption[k] = `${m.short} · ${r.n}`))); // дотор зураг
+});
+SITE.forEach(([k, c]) => caption[k] = c);              // хотхоны зураг
+// Жижиг мэдэгдэл харуулах
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200); }
+
+// ================================================================
+// 3. ДЭЭД ЦЭС — гүйлгэхэд цагаан болно
+// ================================================================
+const topbar = $('#topbar');
+const onScroll = () => topbar.classList.toggle('solid', scrollY > innerHeight * .6); // нүүр хэсгээс доош бол
+addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+// ================================================================
+// 4. НҮҮРИЙН ЦЭГҮҮД — object-fit:cover зураг дээр зөв байрлуулах
+//    Томьёо: харагдах өргөн = зургийн өргөн × масштаб; масштаб = max(дэлгэц/зураг)
+// ================================================================
+const aerial = $('#aerial'), heroSpots = $('#heroSpots');
+HERO_SPOTS.forEach(s => {
+  const pk = s.imgs ? s.imgs[0] : MODELS.find(m => m.id === s.model).cover; // урьдчилан харуулах зураг
+  const b = el('button', 'hs', `<i></i><span>${s.n}</span><div class="pv"><img src="${img(pk, true)}" alt=""></div>`); // цэг товч + жижиг зураг
+  b.onclick = () => s.model ? openModel(s.model) : openLB(s.imgs, 0); // загвар эсвэл зураг нээнэ
+  heroSpots.appendChild(b); s.el = b;
+});
+function placeHero(){
+  const W = aerial.naturalWidth, H = aerial.naturalHeight;       // зургийн жинхэнэ хэмжээ
+  if (!W) return;                                                // ачаалаагүй бол хүлээнэ
+  const cw = heroSpots.clientWidth, ch = heroSpots.clientHeight; // дэлгэцийн хэмжээ
+  const k = Math.max(cw / W, ch / H);                            // cover масштаб
+  const ox = (cw - W * k) / 2, oy = (ch - H * k) / 2;            // тасарсан хэсгийн шилжилт
+  HERO_SPOTS.forEach(s => {
+    const x = ox + W * k * s.x / 100, y = oy + H * k * s.y / 100;  // цэгийн дэлгэц дээрх байрлал
+    s.el.style.left = x + 'px'; s.el.style.top = y + 'px';
+    const t = document.querySelector('.hero-text').getBoundingClientRect(); // гарчгийн хэсгийн хүрээ
+    const under = x > t.left - 30 && x < t.right && y > t.top - 20 && y < t.bottom; // гарчигтай давхцах эсэх
+    s.el.style.display = (under || x < 20 || x > cw - 20 || y < 70 || y > ch - 20) ? 'none' : ''; // давхцах эсвэл дэлгэцээс гарвал нууна
+  });
+}
+aerial.complete ? placeHero() : aerial.addEventListener('load', placeHero); // зураг ачаалмагц
+addEventListener('resize', placeHero);                                      // цонхны хэмжээ өөрчлөгдөхөд
+
+// ================================================================
+// 5. ЗАГВАРЫН КАРТ, ХҮСНЭГТ, ХОТХОНЫ ЦОМОГ — өгөгдлөөс үүсгэнэ
+// ================================================================
+const cards = $('#modelCards'), rows = $('#compareRows'), bModel = $('#bModel');
+MODELS.forEach(m => {
+  // Карт
+  const c = el('button', 'model', `
+    <div class="ph"><img src="${img(m.cover, true)}" alt="${m.name}" loading="lazy"><span class="tag">${m.area} м²</span></div>
+    <div class="tx"><h3>${m.name}</h3><div class="sub">${m.type} · ${m.count} айл</div>
+    <div class="chips"><span class="chip">${m.floorsN} давхар</span><span class="chip">${m.beds} унтлагын</span><span class="chip">${m.baths} угаалгын</span>${m.garage ? '<span class="chip">Гараж</span>' : ''}<span class="chip">Гонх</span></div>
+    <div class="more">План, дотор засал үзэх →</div></div>`);
+  c.onclick = () => openModel(m.id);   // дарахад загварын цонх нээнэ
+  cards.appendChild(c);
+  // Хүснэгтийн мөр
+  const r = el('tr', '', `<td><b>${m.name}</b></td><td>${m.area} м²</td><td>${m.floorsN}</td><td>${m.beds}</td><td>${m.baths}</td><td>${m.garage ? 'Тийм' : '—'}</td><td>${m.count}</td>`);
+  r.onclick = () => openModel(m.id);
+  rows.appendChild(r);
+  // Үзлэгийн формын сонголт
+  bModel.appendChild(new Option(m.name, m.name));
+});
+bModel.appendChild(new Option('Шийдээгүй байна', 'Шийдээгүй'));   // нэмэлт сонголт
+// Хотхоны цомог
+const sg = $('#siteGallery'), siteKeys = SITE.map(s => s[0]);
+SITE.forEach(([k, c, size], i) => {
+  const b = el('button', size, `<img src="${img(k, true)}" alt="${c}" loading="lazy"><span>${c}</span>`);
+  b.onclick = () => openLB(siteKeys, i);   // томруулж үзнэ
+  sg.appendChild(b);
+});
+
+// ================================================================
+// 6. ЗАГВАРЫН ЦОНХ — гадна / план / дотор
+// ================================================================
+const modal = $('#model');
+let cur = null, floorIx = 0, exIx = 0, exTimer = null;
+
+function openModel(id){
+  cur = MODELS.find(m => m.id === id);                            // сонгосон загвар
+  $('#mName').textContent = cur.name;                             // гарчиг
+  $('#mSub').textContent = `${cur.type} · ${cur.floorsN} давхар · ${cur.beds} унтлагын өрөө · ${cur.count} айл`;
+  buildEx(); buildPlan(0); buildIn();                             // 3 табыг бэлдэнэ
+  setTab('Ex');                                                   // гадна үзэмжээс эхэлнэ
+  modal.classList.add('on'); document.body.style.overflow = 'hidden'; // хуудсыг гүйлгэхгүй
+  history.pushState({m:id}, '', '#' + id);                        // утасны "буцах" товчоор хаагдана
+}
+function closeModel(){
+  modal.classList.remove('on'); document.body.style.overflow = '';
+  clearInterval(exTimer);                                         // гадна зургийн автомат солилтыг зогсооно
+}
+$('#mClose').onclick = () => history.back();                      // хаах = буцах
+addEventListener('popstate', () => { if ($('#lb').classList.contains('on')) closeLB(); else closeModel(); });
+$('#mBook').onclick = () => openBook(cur.name);
+// Өмнөх / дараагийн загвар — Томьёо: шинэ дугаар = (одоогийн + алхам + тоо) % тоо
+function stepModel(d){
+  const i = MODELS.indexOf(cur), n = MODELS[(i + d + MODELS.length) % MODELS.length];
+  const tab = document.querySelector('.tabs button.act').dataset.tab;   // одоогийн табаа хадгална
+  history.replaceState({m:n.id}, '', '#' + n.id);                       // түүхэнд шинэ мөр нэмэхгүй
+  cur = n; $('#mName').textContent = n.name;
+  $('#mSub').textContent = `${n.type} · ${n.floorsN} давхар · ${n.beds} унтлагын өрөө · ${n.count} айл`;
+  buildEx(); buildPlan(0); buildIn(); setTab(tab);
+}
+$('#mPrev').onclick = () => stepModel(-1);
+$('#mNext').onclick = () => stepModel(1);
+
+// Таб солих
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function setTab(t){
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('act', b.dataset.tab === t)); // идэвхтэй таб
+  ['Ex','Plan','In'].forEach(n => $('#pane' + n).classList.toggle('on', n === t));                     // хуудас харуулах
+  if (t === 'Plan') requestAnimationFrame(fitPlan);                     // планы хэмжээг шинэчилнэ
+  clearInterval(exTimer);
+  if (t === 'Ex') exTimer = setInterval(() => showEx(exIx + 1), 6000);   // 6 секунд тутам дараагийн зураг
+}
+
+// --- 6a. Гадна үзэмж ---
+function buildEx(){
+  const st = $('#stage'), sp = $('#strip'); st.innerHTML = ''; sp.innerHTML = '';
+  cur.ex.forEach((k, i) => {
+    st.appendChild(el('img', '', null)).src = img(k);                     // том зургууд (давхарласан)
+    const t = el('button', '', `<img src="${img(k, true)}" alt="">`);     // жижиг зураг
+    t.onclick = () => { showEx(i); setTab('Ex'); };
+    sp.appendChild(t);
+  });
+  st.onclick = () => openLB(cur.ex, exIx);                               // том зураг дээр дарвал томруулна
+  showEx(0);
+}
+function showEx(i){
+  exIx = (i + cur.ex.length) % cur.ex.length;                            // тойрог давталт
+  document.querySelectorAll('#stage img').forEach((e, j) => {
+    e.classList.remove('on'); void e.offsetWidth;                         // хөдөлгөөнийг дахин эхлүүлнэ
+    if (j === exIx) e.classList.add('on');
+  });
+  document.querySelectorAll('#strip button').forEach((e, j) => e.classList.toggle('act', j === exIx));
+}
+
+// --- 6b. План ---
+function buildPlan(f){
+  floorIx = f;
+  const fb = $('#floorBtns'); fb.innerHTML = '';
+  cur.floors.forEach((fl, i) => {                                        // давхар сонгох товч
+    const b = el('button', i === f ? 'act' : '', fl.label);
+    b.onclick = () => buildPlan(i);
+    fb.appendChild(b);
+  });
+  fb.style.display = cur.floors.length > 1 ? '' : 'none';               // 1 давхартай бол нууна
+  const fl = cur.floors[f], inner = $('#planInner');
+  const pi = $('#planImg');
+  pi.onload = fitPlan;                                                   // ачаалмагц хэмжээг тааруулна
+  pi.src = `img/${fl.plan}.jpg`;                                          // план зураг
+  inner.querySelectorAll('.room').forEach(e => e.remove());              // хуучин цэгүүдийг арилгана
+  const list = $('#roomList'); list.innerHTML = '';
+  $('#roomNote').style.display = 'none';
+  $('#roomPrev').classList.remove('on');                                 // өмнөх давхрын зургийг нууна
+  fl.rooms.forEach(r => {
+    const has = r.imgs && r.imgs.length;                                  // зурагтай эсэх
+    const d = el('button', 'room' + (has ? ' has' : ''), `<i></i><span>${r.n}</span>`); // план дээрх цэг
+    d.style.left = r.x + '%'; d.style.top = r.y + '%';                    // хувиар байрлуулна
+    d.onclick = () => openRoom(r); d._room = r;                           // цэгт өрөөг холбоно
+    inner.appendChild(d);
+    const li = el('button', '', `<span style="width:10px;height:10px;border-radius:50%;background:${has ? 'var(--sun)' : 'var(--green)'}"></span>${r.n}<em>${has ? r.imgs.length + ' зураг' : ''}</em>`);
+    li.onclick = () => openRoom(r); li._room = r;                         // жагсаалтаас ч нээнэ
+    list.appendChild(li);
+  });
+  const first = fl.rooms.find(r => r.imgs && r.imgs.length);             // эхний зурагтай өрөө
+  if (first && innerWidth > 860) openRoom(first);                        // том дэлгэц дээр шууд харуулна
+}
+// Планыг боломжит талбайд багтаах — Томьёо: масштаб = min(өргөн/зургийн өргөн, өндөр/зургийн өндөр)
+function fitPlan(){
+  const pi = $('#planImg'), area = document.querySelector('.plan-area');
+  if (!pi.naturalWidth || !modal.classList.contains('on')) return;
+  const fbH = $('#floorBtns').offsetHeight + 12;                         // давхрын товчны өндөр
+  const aw = area.clientWidth - 32 - 24, ah = area.clientHeight - 32 - 24 - fbH; // дотор зай хассан талбай
+  const k = Math.min(aw / pi.naturalWidth, ah / pi.naturalHeight, 2.2);  // жижиг планыг 2.2 дахин хүртэл томруулна
+  pi.style.width = Math.floor(pi.naturalWidth * k) + 'px';
+}
+addEventListener('resize', fitPlan);
+// Өрөө нээх: зурагтай бол томруулж үзнэ, үгүй бол тайлбар
+function openRoom(r){
+  // Сонгосон өрөөг план болон жагсаалт дээр тодруулна
+  document.querySelectorAll('.room,.rlist button').forEach(e => e.classList.toggle('sel', e._room === r));
+  const pv = $('#roomPrev');
+  if (r.imgs && r.imgs.length) {                                         // зурагтай өрөө
+    $('#roomNote').style.display = 'none';
+    const show = i => {                                                  // i-р зургийг том харуулна
+      $('#rpImg').src = img(r.imgs[i], true); $('#rpCap').textContent = r.n;
+      $('#rpBig').onclick = () => openLB(r.imgs, i);                     // дарвал бүтэн дэлгэцээр
+      [...$('#rpRow').children].forEach((b, j) => b.classList.toggle('act', j === i));
+    };
+    $('#rpRow').innerHTML = '';
+    r.imgs.forEach((k, i) => { const b = el('button', '', `<img src="${img(k, true)}" alt="">`); b.onclick = () => show(i); $('#rpRow').appendChild(b); });
+    $('#rpRow').style.display = r.imgs.length > 1 ? '' : 'none';         // 1 зурагтай бол мөр нууна
+    show(0); pv.classList.add('on');
+    if (innerWidth <= 860) pv.scrollIntoView({behavior:'smooth', block:'nearest'}); // утсан дээр харагдтал гүйлгэнэ
+    return;
+  }
+  pv.classList.remove('on');
+  const n = $('#roomNote');
+  n.innerHTML = `<b>${r.n}</b><br>${r.note || 'Энэ өрөөний дотор засалын зураг удахгүй нэмэгдэнэ.'}`;
+  n.style.display = 'block';
+}
+
+// --- 6c. Дотор засал ---
+function buildIn(){
+  const g = $('#inGrid'); g.innerHTML = '';
+  const all = [];                                                        // бүх дотор зураг дараалан
+  cur.floors.forEach(f => f.rooms.forEach(r => (r.imgs || []).forEach(k => all.push(k))));
+  all.forEach((k, i) => {
+    const b = el('button', '', `<img src="${img(k, true)}" alt="${caption[k]}" loading="lazy"><span>${caption[k].split(' · ')[1]}</span>`);
+    b.onclick = () => openLB(all, i);
+    g.appendChild(b);
+  });
+}
+
+// ================================================================
+// 7. ЗУРАГ ТОМРУУЛАХ ЦОНХ — сум, гар, хуруугаар шударч солино
+// ================================================================
+const lb = $('#lb'), lbImg = $('#lbImg');
+let lbList = [], lbIx = 0, lbOpenedHash = false;
+function openLB(list, i){
+  lbList = list; lbIx = i; showLB();
+  lb.classList.add('on');
+  history.pushState({lb:1}, '', location.hash || '#');                  // "буцах" товчоор хаагдана
+}
+function closeLB(){ lb.classList.remove('on', 'zoom'); lbImg.style.transform = ''; }
+function showLB(){
+  lbIx = (lbIx + lbList.length) % lbList.length;                         // тойрог
+  lb.classList.remove('zoom'); lbImg.style.transform = '';
+  lbImg.src = img(lbList[lbIx]);                                          // том зураг
+  lbImg.classList.remove('kb'); void lbImg.offsetWidth; lbImg.classList.add('kb'); // аажуухан хөдөлгөөнийг дахин эхлүүлнэ
+  const st = $('#lbStrip'); st.innerHTML = '';                            // доод жижиг зургууд
+  if (lbList.length > 1) lbList.forEach((k, i) => {
+    const b = el('button', i === lbIx ? 'act' : '', `<img src="${img(k, true)}" alt="">`);
+    b.onclick = e => { e.stopPropagation(); lbIx = i; showLB(); };
+    st.appendChild(b);
+    if (i === lbIx) requestAnimationFrame(() => b.scrollIntoView({inline:'center', block:'nearest'})); // идэвхтэйг голд
+  });
+  $('#lbCap').textContent = `${caption[lbList[lbIx]] || ''}  ·  ${lbIx + 1}/${lbList.length}`;
+  const many = lbList.length > 1;
+  $('#lbPrev').style.display = $('#lbNext').style.display = many ? '' : 'none'; // 1 зурагтай бол сумгүй
+}
+$('#lbPrev').onclick = e => { e.stopPropagation(); lbIx--; showLB(); };
+$('#lbNext').onclick = e => { e.stopPropagation(); lbIx++; showLB(); };
+$('#lbClose').onclick = () => history.back();
+// Зураг дээр дарвал 2 дахин томруулна, дарсан цэг рүү ойртоно
+lbImg.onclick = e => {
+  if (moved) return;                                                      // шударсан бол тооцохгүй
+  lbImg.classList.remove('kb');                                          // томруулахад хөдөлгөөнийг зогсооно
+  if (lb.classList.toggle('zoom')) {
+    const r = lbImg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; // дарсан цэг
+    lbImg.style.transform = `scale(2) translate(${-px * 50}%, ${-py * 50}%)`;
+  } else lbImg.style.transform = '';
+};
+// Хуруугаар зүүн/баруун шударч солих
+let sx = 0, moved = false;
+lb.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
+lb.addEventListener('pointerup', e => {
+  const dx = e.clientX - sx;
+  if (Math.abs(dx) > 50 && !lb.classList.contains('zoom') && lbList.length > 1) { moved = true; lbIx += dx < 0 ? 1 : -1; showLB(); }
+});
+// Гарын товчлуур: ← → солих, Esc хаах
+addEventListener('keydown', e => {
+  if (lb.classList.contains('on')) {
+    if (e.key === 'ArrowRight') { lbIx++; showLB(); }
+    if (e.key === 'ArrowLeft') { lbIx--; showLB(); }
+    if (e.key === 'Escape') history.back();
+  } else if (modal.classList.contains('on') && e.key === 'Escape') history.back();
+});
+
+// ================================================================
+// 8. ҮЗЛЭГ ТОВЛОХ — имэйлээр илгээх эсвэл текстийг хуулах
+// ================================================================
+const book = $('#book');
+function openBook(model){
+  if (model) bModel.value = model;                                       // загварыг урьдчилан сонгоно
+  book.classList.add('on');
+}
+document.querySelectorAll('[data-book]').forEach(b => b.onclick = () => openBook());
+$('#bClose').onclick = () => book.classList.remove('on');
+book.onclick = e => { if (e.target === book) book.classList.remove('on'); }; // гадна дарвал хаана
+// Хүсэлтийн текст бэлдэх
+function bookText(){
+  return `Hybrid Garden — үзлэгийн хүсэлт\nНэр: ${$('#bName').value}\nУтас: ${$('#bPhone').value}\nЗагвар: ${bModel.value}\nӨдөр: ${$('#bDate').value}`;
+}
+// Шалгалт: нэр, утас заавал
+function valid(){
+  if (!$('#bName').value.trim() || $('#bPhone').value.replace(/\D/g, '').length < 8) { toast('Нэр, 8 оронтой утасны дугаараа оруулна уу'); return false; }
+  return true;
+}
+$('#bSend').onclick = () => {                                            // имэйл програм нээнэ
+  if (!valid()) return;
+  location.href = 'mailto:sales@hybridhouse.mn?subject=' + encodeURIComponent('Hybrid Garden үзлэг') + '&body=' + encodeURIComponent(bookText());
+};
+$('#bCopy').onclick = async () => {                                      // текстийг хуулна
+  if (!valid()) return;
+  try { await navigator.clipboard.writeText(bookText()); toast('Хуулагдлаа — Messenger-ээр илгээж болно'); }
+  catch { toast('Хуулж чадсангүй'); }
+};
+
+// ================================================================
+// 9a. ГҮЙЛГЭХЭД ХЭСГҮҮД ГАРЧ ИРЭХ — дэлгэцэнд орж ирмэгц "in" класс нэмнэ
+// ================================================================
+const revealObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } // нэг удаа л
+}), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(e => revealObs.observe(e));
+// Утасны доод товчийг нүүр хэсэгт болон хөл хэсэгт нууна
+const mob = $('#mobBar');
+const mobCheck = () => mob.classList.toggle('hide', scrollY < innerHeight * .7 || innerHeight + scrollY > document.body.scrollHeight - 120);
+addEventListener('scroll', mobCheck, {passive:true}); mobCheck();
+
+// ================================================================
+// 9. ХОЛБООСООР ШУУД ЗАГВАР НЭЭХ — жишээ: .../#h142
+// ================================================================
+const start = location.hash.slice(1);
+if (MODELS.some(m => m.id === start)) { history.replaceState(null, '', location.pathname); openModel(start); }
+</script>
+</body>
+</html>
