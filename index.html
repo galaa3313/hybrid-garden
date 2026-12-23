@@ -343,6 +343,32 @@ footer b{color:#fff}
 /* Гараар удирдахад тод хүрээ */
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 /* Хөдөлгөөн багасгах тохиргоотой хэрэглэгчдэд бүх хөдөлгөөнийг унтраана */
+/* ===== 15. 360° АЯЛАЛ ===== */
+#paneP{background:#111}
+/* Панорам зурах канвас — чирэхэд хуудас гүйлгэхгүй */
+#pano{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;transition:opacity .45s}
+#pano.drag{cursor:grabbing}
+#pano.fade{opacity:0}
+/* Алхах цэгүүдийн давхарга */
+#pSpots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* Өөр өрөө рүү алхах цэг — шалан дээрх дугуй сум */
+.walk{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.walk i{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid #fff;display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pulse 2.2s infinite}
+.walk span{background:rgba(20,28,18,.78);color:#fff;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.walk:hover i{background:var(--sun);border-color:var(--sun);color:#1d1d1d}
+/* Дээд талын өрөө сонгох мөр */
+.p-rooms{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;padding:5px;border-radius:30px;background:rgba(20,22,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 24px);overflow-x:auto}
+.p-rooms button{flex:none;border:0;border-radius:24px;padding:8px 14px;background:none;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.p-rooms button.act{background:var(--sun);color:#1d1d1d}
+/* Ачаалж байна гэсэн бичиг */
+#pLoad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.5);padding:10px 18px;border-radius:30px;font-size:14px;pointer-events:none;transition:opacity .3s}
+/* Доод товчнууд: эргэлт, утас хазайлгах, бүтэн дэлгэц */
+.p-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:30px;background:rgba(20,22,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.p-bar button{border:0;border-radius:24px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.p-bar button.act{background:var(--green)}
+/* "360" тэмдэг — карт, план дээр */
+.chip.c360{background:var(--sun);color:#1d1d1d}
+#rp360{display:none;width:100%;justify-content:center;margin-top:12px}
 /* Утсан дээр зураггүй өрөөний нэрийг нууж, давхцлыг багасгана */
 @media (max-width:700px){.room:not(.has) span{display:none}.room span{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
@@ -487,6 +513,7 @@ footer b{color:#fff}
       <button data-tab="Ex" class="act">Гадна үзэмж</button>
       <button data-tab="Plan">План</button>
       <button data-tab="In">Дотор засал</button>
+      <button data-tab="P" id="tabP">360° аялал</button>
     </div>
     <!-- Өмнөх, дараагийн загвар руу шилжих -->
     <div class="mnav"><button id="mPrev" aria-label="Өмнөх загвар">‹ <span>Өмнөх</span></button><button id="mNext" aria-label="Дараагийн загвар"><span>Дараах</span> ›</button></div>
@@ -507,12 +534,26 @@ footer b{color:#fff}
         <p>Шар цэгтэй өрөөний дотор засалын зураг бий.</p>
         <div class="rlist" id="roomList"></div>
         <div id="roomNote"></div>
+        <!-- 360° панорамтай өрөөнд гарна -->
+        <button class="btn green" id="rp360">360° — өрөөнд орж харах</button>
         <!-- Сонгосон өрөөний зураг энд гарна -->
         <div id="roomPrev"><div class="big" id="rpBig"><img id="rpImg" alt=""><b id="rpCap"></b></div><div class="row" id="rpRow"></div></div>
       </aside>
     </div>
     <!-- Дотор засал: бүх интерьер зураг -->
     <div class="pane" id="paneIn"><div class="in-grid" id="inGrid"></div></div>
+    <!-- 360° аялал: панорам + алхах цэгүүд + өрөө сонгох -->
+    <div class="pane" id="paneP">
+      <canvas id="pano"></canvas>
+      <div id="pSpots"></div>
+      <div class="p-rooms" id="pRooms"></div>
+      <div id="pLoad">360° зураг ачаалж байна…</div>
+      <div class="p-bar">
+        <button id="pAuto" class="act">⟳ Эргэлт</button>
+        <button id="pGyro" style="display:none">📱 Утсаар харах</button>
+        <button id="pFull">⛶ Бүтэн дэлгэц</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -605,12 +646,19 @@ const MODELS = [
       {n:'Шат', x:85, y:38}]}]},
   {id:'t54', name:'Таунхаус 54.3 м²', short:'54.3 м²', type:'Таунхаус', area:'54.3', count:20, floorsN:1, beds:1, baths:1, garage:false,
    cover:'t54-ex1', ex:['t54-ex1','t54-ex2','t54-ex3'],
+   // 360° панорамууд — Томьёо: u = зургийн өргөний хувь (0 зүүн … 1 баруун), v = өндрийн хувь
+   //   yaw0 = орж ирэхэд харах чиглэл (u-аар); links = өөр өрөө рүү алхах цэгүүд
+   pano:[
+    {id:'t54-p1', n:'Гал тогоо, хоолны хэсэг', yaw0:.47, links:[{to:'t54-p2', u:.47, v:.56}, {to:'t54-p3', u:.29, v:.57}, {to:'t54-p4', u:.69, v:.55}]},
+    {id:'t54-p2', n:'Зочны өрөө', yaw0:.47, links:[{to:'t54-p1', u:.72, v:.57}, {to:'t54-p4', u:.60, v:.56}]},
+    {id:'t54-p3', n:'Унтлагын өрөө', yaw0:.72, links:[{to:'t54-p1', u:.12, v:.57}]},
+    {id:'t54-p4', n:'Угаалгын өрөө', yaw0:.55, links:[{to:'t54-p2', u:.77, v:.55}]}],
    floors:[
     {label:'1 давхар', plan:'plan-t54-1f', rooms:[
-      {n:'Зочны өрөө', x:70, y:60, imgs:['t54-in2','t54-in4']},
-      {n:'Гал тогоо, хоолны хэсэг', x:33, y:34, imgs:['t54-in3','t54-in5']},
-      {n:'Унтлагын өрөө', x:27, y:76, imgs:['t54-in1']},
-      {n:'Угаалгын өрөө', x:84, y:28},
+      {n:'Зочны өрөө', x:70, y:60, imgs:['t54-in2','t54-in4'], pano:'t54-p2'},
+      {n:'Гал тогоо, хоолны хэсэг', x:33, y:34, imgs:['t54-in3','t54-in5'], pano:'t54-p1'},
+      {n:'Унтлагын өрөө', x:27, y:76, imgs:['t54-in1'], pano:'t54-p3'},
+      {n:'Угаалгын өрөө', x:84, y:28, pano:'t54-p4'},
       {n:'Гонх', x:62, y:90, note:GONH}]}]}
 ];
 // Хотхоны орчны зургууд: [файл, тайлбар, хэмжээ]
@@ -713,7 +761,7 @@ MODELS.forEach(m => {
   const c = el('button', 'model', `
     <div class="ph"><img src="${img(m.cover, true)}" alt="${m.name}" loading="lazy"><span class="tag">${m.area} м²</span></div>
     <div class="tx"><h3>${m.name}</h3><div class="sub">${m.type} · ${m.count} айл</div>
-    <div class="chips"><span class="chip">${m.floorsN} давхар</span><span class="chip">${m.beds} унтлагын</span><span class="chip">${m.baths} угаалгын</span>${m.garage ? '<span class="chip">Гараж</span>' : ''}<span class="chip">Гонх</span></div>
+    <div class="chips"><span class="chip">${m.floorsN} давхар</span><span class="chip">${m.beds} унтлагын</span><span class="chip">${m.baths} угаалгын</span>${m.garage ? '<span class="chip">Гараж</span>' : ''}<span class="chip">Гонх</span>${m.pano ? '<span class="chip c360">360° аялал</span>' : ''}</div>
     <div class="more">План, дотор засал үзэх →</div></div>`);
   c.onclick = () => openModel(m.id);   // дарахад загварын цонх нээнэ
   cards.appendChild(c);
@@ -827,6 +875,7 @@ function openModel(id){
   $('#mName').textContent = cur.name;                             // гарчиг
   $('#mSub').textContent = `${cur.type} · ${cur.floorsN} давхар · ${cur.beds} унтлагын өрөө · ${cur.count} айл`;
   buildEx(); buildPlan(0); buildIn();                             // 3 табыг бэлдэнэ
+  $('#tabP').style.display = cur.pano ? '' : 'none'; PV.scene = null; // 360 табыг зөвхөн панорамтай загварт
   setTab('Ex');                                                   // гадна үзэмжээс эхэлнэ
   modal.classList.add('on'); document.body.style.overflow = 'hidden'; // хуудсыг гүйлгэхгүй
   history.pushState({m:id}, '', '#' + id);                        // утасны "буцах" товчоор хаагдана
@@ -845,7 +894,9 @@ function stepModel(d){
   history.replaceState({m:n.id}, '', '#' + n.id);                       // түүхэнд шинэ мөр нэмэхгүй
   cur = n; $('#mName').textContent = n.name;
   $('#mSub').textContent = `${n.type} · ${n.floorsN} давхар · ${n.beds} унтлагын өрөө · ${n.count} айл`;
-  buildEx(); buildPlan(0); buildIn(); setTab(tab);
+  buildEx(); buildPlan(0); buildIn();
+  $('#tabP').style.display = n.pano ? '' : 'none'; PV.scene = null;   // 360 таб
+  setTab(tab === 'P' && !n.pano ? 'Ex' : tab);                         // 360 байхгүй загварт гадна руу
 }
 $('#mPrev').onclick = () => stepModel(-1);
 $('#mNext').onclick = () => stepModel(1);
@@ -854,7 +905,8 @@ $('#mNext').onclick = () => stepModel(1);
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 function setTab(t){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('act', b.dataset.tab === t)); // идэвхтэй таб
-  ['Ex','Plan','In'].forEach(n => $('#pane' + n).classList.toggle('on', n === t));                     // хуудас харуулах
+  ['Ex','Plan','In','P'].forEach(n => $('#pane' + n).classList.toggle('on', n === t));                 // хуудас харуулах
+  if (t === 'P') PV.open();                                             // 360° үзэгчийг эхлүүлнэ
   if (t === 'Plan') requestAnimationFrame(fitPlan);                     // планы хэмжээг шинэчилнэ
   clearInterval(exTimer);
   if (t === 'Ex') exTimer = setInterval(() => { if (performance.now() - lookStage.last > 6000) showEx(exIx + 1); }, 7000); // хэрэглэгч харж байхад солихгүй
@@ -902,7 +954,7 @@ function buildPlan(f){
   $('#roomPrev').classList.remove('on');                                 // өмнөх давхрын зургийг нууна
   fl.rooms.forEach(r => {
     const has = r.imgs && r.imgs.length;                                  // зурагтай эсэх
-    const d = el('button', 'room' + (has ? ' has' : ''), `<i></i><span>${r.n}</span>`); // план дээрх цэг
+    const d = el('button', 'room' + (has || r.pano ? ' has' : ''), `<i></i><span>${r.n}${r.pano ? ' · 360°' : ''}</span>`); // план дээрх цэг
     d.style.left = r.x + '%'; d.style.top = r.y + '%';                    // хувиар байрлуулна
     d.onclick = () => openRoom(r); d._room = r;                           // цэгт өрөөг холбоно
     inner.appendChild(d);
@@ -927,7 +979,9 @@ addEventListener('resize', fitPlan);
 function openRoom(r){
   // Сонгосон өрөөг план болон жагсаалт дээр тодруулна
   document.querySelectorAll('.room,.rlist button').forEach(e => e.classList.toggle('sel', e._room === r));
-  const pv = $('#roomPrev');
+  const pv = $('#roomPrev'), b360 = $('#rp360');
+  b360.style.display = r.pano ? 'flex' : 'none';                        // 360 товч
+  b360.onclick = () => { PV.scene = null; PV.want = r.pano; setTab('P'); }; // тэр өрөөний панорамаар нээнэ
   if (r.imgs && r.imgs.length) {                                         // зурагтай өрөө
     $('#roomNote').style.display = 'none';
     const show = i => {                                                  // i-р зургийг том харуулна
@@ -944,7 +998,7 @@ function openRoom(r){
   }
   pv.classList.remove('on');
   const n = $('#roomNote');
-  n.innerHTML = `<b>${r.n}</b><br>${r.note || 'Энэ өрөөний дотор засалын зураг удахгүй нэмэгдэнэ.'}`;
+  n.innerHTML = `<b>${r.n}</b><br>${r.note || (r.pano ? 'Доорх товчоор 360° панорамаар өрөөнд орж харна уу.' : 'Энэ өрөөний дотор засалын зураг удахгүй нэмэгдэнэ.')}`;
   n.style.display = 'block';
 }
 
@@ -959,6 +1013,167 @@ function buildIn(){
     g.appendChild(b);
   });
 }
+
+// ================================================================
+// 6d. 360° АЯЛАЛ — WebGL-ээр панорам зурна, өрөөнөөс өрөө рүү алхана
+//     Томьёо: дэлгэцийн пиксел → харах чиглэл → (уртраг, өргөрөг) → зургийн (u, v) → өнгө
+// ================================================================
+const PV = (() => {
+  const cv = $('#pano'), spotsEl = $('#pSpots');
+  let gl = null, prog, U = {}, tex = null, ready = false, running = false;
+  let yaw = 0, pitch = 0, fov = 85, auto = true, last = 0, drag = null, gyro = null;
+  const pts = new Map(); let pinch0 = 0, fov0 = fov;
+  const rad = a => a * Math.PI / 180;
+  const api = {scene:null, want:null};
+
+  // --- WebGL-ийг нэг удаа бэлдэнэ ---
+  function initGL(){
+    gl = cv.getContext('webgl', {antialias:false});
+    if (!gl) { $('#pLoad').textContent = 'Таны хөтөч 360° дэмжихгүй байна'; return false; }
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 s;void main(){s=p;gl_Position=vec4(p,0.,1.);}')); // дэлгэц хучих
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 s;uniform sampler2D t;uniform vec3 F,R,V;uniform vec2 k;
+      void main(){vec3 d=normalize(F+s.x*k.x*R+s.y*k.y*V);                 // энэ пикселийн харах чиглэл
+      float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));               // уртраг, өргөрөг
+      gl_FragColor=texture2D(t,vec2(.5+lon/6.2831853,.5-lat/3.1415927));}`)); // зургаас өнгө
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    ['F','R','V','k'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+    // Том дэлгэц, 8192 текстур дэмждэг бол 8K зураг, үгүй бол 4K
+    api.big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && fine && screen.width * devicePixelRatio > 1600;
+    return true;
+  }
+
+  // --- Өрөөний панорам ачаалах ---
+  function load(id){
+    const sc = cur.pano.find(p => p.id === id) || cur.pano[0];
+    api.scene = sc.id;
+    [...$('#pRooms').children].forEach(b => b.classList.toggle('act', b._id === sc.id)); // идэвхтэй өрөө
+    spotsEl.innerHTML = ''; $('#pLoad').style.opacity = 1; cv.classList.add('fade'); // бүдгэрүүлнэ
+    const im = new Image();
+    im.onload = () => {
+      if (api.scene !== sc.id) return;                                   // хооронд нь өөр өрөө сонгосон бол
+      if (!tex) tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);  // зургийг GPU руу
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);          // хэвтээ тал тойрно
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      yaw = (sc.yaw0 - .5) * 360; pitch = -4; fov = 85;                  // эхний харах чиглэл
+      ready = true; makeSpots(sc);
+      $('#pLoad').style.opacity = 0; cv.classList.remove('fade');
+    };
+    im.src = img(sc.id + (api.big ? '-8k' : ''));
+  }
+
+  // --- Алхах цэгүүд ---
+  function makeSpots(sc){
+    spotsEl.innerHTML = '';
+    api.spots = sc.links.map(l => {
+      const lon = rad((l.u - .5) * 360), lat = rad((.5 - l.v) * 180);   // u,v → өнцөг
+      const to = cur.pano.find(p => p.id === l.to);
+      const b = el('button', 'walk', `<i>➜</i><span>${to.n}</span>`);
+      b.onclick = () => go(l.to);
+      spotsEl.appendChild(b);
+      return {d:[Math.cos(lat) * Math.sin(lon), Math.sin(lat), -Math.cos(lat) * Math.cos(lon)], el:b};
+    });
+  }
+  // Өөр өрөө рүү "алхах" — урагшаа ойртоод шинэ өрөө нээгдэнэ
+  function go(id){
+    const f0 = fov, t0 = performance.now();
+    (function step(t){
+      const k = Math.min(1, (t - t0) / 380); fov = f0 - 30 * k * k;      // урагш алхаж буй мэт ойртоно
+      if (k < 1) requestAnimationFrame(step); else load(id);
+    })(t0);
+  }
+
+  // --- Камерын векторууд: yaw + pitch = харах чиглэл ---
+  function basis(){
+    const cy = Math.cos(rad(yaw)), sy = Math.sin(rad(yaw)), cp = Math.cos(rad(pitch)), sp = Math.sin(rad(pitch));
+    return {F:[sy * cp, sp, -cy * cp], R:[cy, 0, sy], V:[-sy * sp, cp, cy * sp]};
+  }
+
+  // --- Кадр бүрт зурна ---
+  function frame(t){
+    if (!$('#paneP').classList.contains('on') || !modal.classList.contains('on')) { running = false; return; } // нуугдвал зогсоно
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (auto && !drag) yaw += dt * 5;                                    // секундэд 5° аажуухан эргэнэ
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+    const b = basis(), ty = Math.tan(rad(fov) / 2), tx = ty * W / H;
+    if (ready) { gl.uniform3fv(U.F, b.F); gl.uniform3fv(U.R, b.R); gl.uniform3fv(U.V, b.V); gl.uniform2f(U.k, tx, ty); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    // Цэгүүдийг дэлгэц дээр байрлуулна
+    const cw = cv.clientWidth, ch = cv.clientHeight, dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
+    (api.spots || []).forEach(s => {
+      const z = dot(s.d, b.F);
+      if (z < .2 || !ready) { s.el.style.display = 'none'; return; }    // ард байвал нууна
+      s.el.style.display = '';
+      s.el.style.left = (dot(s.d, b.R) / z / tx + 1) / 2 * cw + 'px';
+      s.el.style.top = (1 - dot(s.d, b.V) / z / ty) / 2 * ch + 'px';
+    });
+    requestAnimationFrame(frame);
+  }
+
+  // --- Табыг нээх ---
+  api.open = () => {
+    if (!cur.pano) return;
+    if (!gl && !initGL()) return;
+    // Өрөө сонгох мөр
+    const rb = $('#pRooms'); rb.innerHTML = '';
+    cur.pano.forEach(p => { const b = el('button', '', p.n); b._id = p.id; b.onclick = () => load(p.id); rb.appendChild(b); });
+    if (api.want || !api.scene) { load(api.want || cur.pano[0].id); api.want = null; }
+    else [...rb.children].forEach(b => b.classList.toggle('act', b._id === api.scene));
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+  };
+
+  // --- Чирэх, томруулах (хулгана, хуруу) ---
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) drag = {x:e.clientX, y:e.clientY, yaw, pitch};
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); fov0 = fov; }
+    auto = false; $('#pAuto').classList.remove('act'); cv.classList.add('drag');
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; fov = Math.min(100, Math.max(35, fov0 * pinch0 / Math.hypot(a[0] - b[0], a[1] - b[1]))); }
+    else if (drag) {
+      const k = fov / cv.clientHeight;                                   // пиксел → градус
+      yaw = drag.yaw - (e.clientX - drag.x) * k;
+      pitch = Math.max(-85, Math.min(85, drag.pitch + (e.clientY - drag.y) * k));
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; cv.classList.remove('drag'); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); fov = Math.min(100, Math.max(35, fov + e.deltaY * .05)); }, {passive:false});
+
+  // --- Товчнууд ---
+  $('#pAuto').onclick = function(){ auto = !auto; this.classList.toggle('act', auto); };
+  $('#pFull').onclick = () => { const d = $('#paneP'); try { document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch { toast('Бүтэн дэлгэц боломжгүй'); } };
+  // Утсаа эргүүлж харах — alpha: эргэлт, beta: дээш/доош
+  if (!fine && 'DeviceOrientationEvent' in window) $('#pGyro').style.display = '';
+  $('#pGyro').onclick = async function(){
+    try {
+      if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+      if (gyro) { removeEventListener('deviceorientation', gyro); gyro = null; this.classList.remove('act'); return; } // унтраах
+      let a0 = null, y0 = yaw;
+      gyro = e => {
+        if (e.alpha == null) return;
+        if (a0 === null) { a0 = e.alpha; y0 = yaw; }                     // эхний байрлалыг тэмдэглэнэ
+        yaw = y0 - (e.alpha - a0);                                       // утас эргэх тусам харагдац эргэнэ
+        pitch = Math.max(-85, Math.min(85, (e.beta || 90) - 90));
+      };
+      addEventListener('deviceorientation', gyro); auto = false; $('#pAuto').classList.remove('act');
+      this.classList.add('act'); toast('Утсаа барьж эргэн тойрон хараарай');
+    } catch { toast('Энэ төхөөрөмж дээр боломжгүй — хуруугаараа чирнэ үү'); }
+  };
+  return api;
+})();
 
 // ================================================================
 // 7. ЗУРАГ ТОМРУУЛАХ ЦОНХ — сум, гар, хуруугаар шударч солино
