@@ -264,7 +264,6 @@ footer b{color:#fff}
 /* "Чирж эргэн харна" заавар */
 .look-hint{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:30px;pointer-events:none;transition:opacity .6s;white-space:nowrap;z-index:2}
 /* Утсаа хазайлгаж харах товч */
-#gyroBtn{position:absolute;left:14px;top:14px;border:0;border-radius:30px;padding:10px 14px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:13px;display:none;z-index:3}
 /* Загварын цонх нээгдэх хөдөлгөөн */
 #model.on{animation:mIn .55s ease-out}
 @keyframes mIn{from{opacity:0;transform:scale(1.04)}}
@@ -549,7 +548,7 @@ footer b{color:#fff}
       <div class="p-rooms" id="pRooms"></div>
       <div id="pLoad">360° зураг ачаалж байна…</div>
       <div class="p-bar">
-        <button id="pAuto" class="act">⟳ Эргэлт</button>
+        <button id="pAuto">⟳ Эргэлт</button>
         <button id="pGyro" style="display:none">📱 Утсаар харах</button>
         <button id="pFull">⛶ Бүтэн дэлгэц</button>
       </div>
@@ -560,8 +559,7 @@ footer b{color:#fff}
 <!-- ===== ЗУРАГ ТОМРУУЛАХ ЦОНХ ===== -->
 <div id="lb">
   <img id="lbImg" alt="" draggable="false">
-  <div class="look-hint" id="lbHint">⟷ Чирж эсвэл хулганаа хөдөлгөж эргэн харна</div>
-  <button id="gyroBtn">📱 Утсаа хазайлгаж харах</button>
+  <div class="look-hint" id="lbHint">✋ Чирж хөдөлгөнө · дугуйгаар томруулна</div>
   <button class="lbb" id="lbPrev" aria-label="Өмнөх">‹</button>
   <button class="lbb" id="lbNext" aria-label="Дараах">›</button>
   <button id="lbClose" aria-label="Хаах">×</button>
@@ -782,60 +780,95 @@ SITE.forEach(([k, c, size], i) => {
 });
 
 // ================================================================
-// 5b. "ЭРГЭН ХАРАХ" ХӨДӨЛГҮҮР — зураг дэлгэцээс 16% том, хүн толгойгоо эргүүлж буй мэт хөдөлнө
-//     Томьёо: шилжилт = −байрлал (−1…1) × илүүдэл өргөн/2;  эргэлт = байрлал × 2.5°
-//     Удирдах 4 арга: хулгана хөдөлгөх, чирэх, утас хазайлгах, юу ч хийхгүй бол өөрөө аажуухан
+// 5b. GOOGLE MAPS ШИГ ЗУРАГ ХӨДӨЛГӨХ — зөвхөн хэрэглэгч хөдөлгөхөд л хөдөлнө
+//     Томьёо: чирэх = зураг хуруугаа яг дагана; суллах = хурдаараа гулсаад зогсоно
+//             дугуй / 2 хуруу / 2 удаа дарах = томруулах (1–4 дахин)
 // ================================================================
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;   // компьютерын хулгана эсэх
-const clamp1 = v => Math.max(-1, Math.min(1, v));                      // −1…1 хооронд барина
 function makeLook(box){
-  const L = {img:null, cur:0, tgt:0, cy:0, ty:0, last:-1e9, drag:null, wasDrag:false, mx:0, my:0};
-  // Зургийн хэмжээг дэлгэцэд тааруулах (cover × 1.16)
+  const L = {img:null, x:0, y:0, z:1, vx:0, vy:0, w:0, h:0, last:-1e9, wasDrag:false};
+  const pts = new Map();                                                // дэлгэцэнд хүрсэн хуруунууд
+  let drag = null, pinch = null, lastTap = 0;
+  // Зургийг дэлгэцийг дүүргэх хэмжээнд (cover) тааруулна
   L.layout = () => {
     const im = L.img; if (!im || !im.naturalWidth) return;
     const cw = box.clientWidth, ch = box.clientHeight;
-    const k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight) * 1.16; // хажуу тийш харах нөөц зай
-    const w = im.naturalWidth * k, h = im.naturalHeight * k;
-    L.mx = (w - cw) / 2; L.my = (h - ch) / 2;                            // хэр хол харж болох
-    Object.assign(im.style, {width: w + 'px', height: h + 'px', left: (cw - w) / 2 + 'px', top: (ch - h) / 2 + 'px'});
+    const k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);    // дэлгэцийг яг дүүргэх масштаб
+    L.w = im.naturalWidth * k; L.h = im.naturalHeight * k;
+    Object.assign(im.style, {width: L.w + 'px', height: L.h + 'px', left: (cw - L.w) / 2 + 'px', top: (ch - L.h) / 2 + 'px'});
+    L.clamp(); L.apply();
   };
-  // Шинэ зураг оноох
+  // Зураг дэлгэцээс гарч хоосон зай үүсгэхгүйн тулд хязгаарлана
+  // Томьёо: хамгийн их шилжилт = (зургийн өргөн × томруулалт − дэлгэцийн өргөн) / 2
+  L.clamp = () => {
+    const mx = Math.max(0, (L.w * L.z - box.clientWidth) / 2), my = Math.max(0, (L.h * L.z - box.clientHeight) / 2);
+    L.x = Math.max(-mx, Math.min(mx, L.x)); L.y = Math.max(-my, Math.min(my, L.y));
+  };
+  // Байрлал, томруулалтыг зурган дээр хэрэглэнэ
+  L.apply = () => { if (L.img) L.img.style.transform = `translate3d(${L.x.toFixed(1)}px,${L.y.toFixed(1)}px,0) scale(${L.z.toFixed(3)})`; };
+  // Шинэ зураг оноох — анхны байдалд нь (томруулаагүй, голд)
   L.set = im => {
-    L.img = im; L.cur = L.tgt = L.cy = L.ty = 0;
+    L.img = im; L.x = L.y = L.vx = L.vy = 0; L.z = 1;
     if (im.complete && im.naturalWidth) L.layout(); else im.addEventListener('load', L.layout, {once:true});
   };
-  // Чирэх эхлэл
+  // Тодорхой цэг дээр төвлөрч томруулах (дэлгэцийн px координат)
+  L.zoomAt = (nz, px, py) => {
+    nz = Math.max(1, Math.min(4, nz));
+    const r = box.getBoundingClientRect(), cx = px - r.left - r.width / 2, cy = py - r.top - r.height / 2;
+    L.x = cx - (cx - L.x) * nz / L.z; L.y = cy - (cy - L.y) * nz / L.z;  // заасан цэг байрандаа үлдэнэ
+    L.z = nz; L.clamp(); L.apply(); L.last = performance.now();
+  };
   box.addEventListener('pointerdown', e => {
     if (e.target.closest('button')) return;                              // товч дээр бол тооцохгүй
-    L.drag = {x:e.clientX, y:e.clientY, t:L.tgt, ty:L.ty, moved:false}; L.wasDrag = false;
+    box.setPointerCapture?.(e.pointerId);
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    L.vx = L.vy = 0; L.wasDrag = false;                                 // гулсалтыг зогсооно
+    if (pts.size === 1) drag = {x:e.clientX, y:e.clientY, ox:L.x, oy:L.y, t:performance.now(), px:e.clientX, py:e.clientY, moved:false};
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]), z:L.z}; drag = null; }
     box.classList.add('grab');
   });
-  addEventListener('pointermove', e => {
-    if (L.drag) {                                                        // чирж байна: зургийг хуруугаа дагуулна
-      const dx = e.clientX - L.drag.x, dy = e.clientY - L.drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 6) L.drag.moved = true;
-      L.tgt = clamp1(L.drag.t - dx / (L.mx || 1)); L.ty = clamp1(L.drag.ty - dy / (L.my || 1));
-      L.last = performance.now();
-    } else if (fine && box.contains(e.target)) {                         // хулгана хөдөлгөж байна
-      const r = box.getBoundingClientRect();
-      L.tgt = clamp1(((e.clientX - r.left) / r.width - .5) * 1.7);
-      L.ty = clamp1(((e.clientY - r.top) / r.height - .5) * 1.2);
-      L.last = performance.now();
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pts.size === 2) {                                       // хоёр хуруугаар томруулах
+      const [a, b] = [...pts.values()];
+      L.zoomAt(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      L.wasDrag = true; return;
     }
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    L.x = drag.ox + dx; L.y = drag.oy + dy; L.clamp(); L.apply();       // хуруугаа яг дагана
+    const t = performance.now(), dt = Math.max(1, t - drag.t);           // гулсалтын хурд тооцно
+    L.vx = (e.clientX - drag.px) / dt * 16; L.vy = (e.clientY - drag.py) / dt * 16;
+    drag.t = t; drag.px = e.clientX; drag.py = e.clientY; L.last = t;
   });
-  addEventListener('pointerup', () => { if (L.drag) { L.wasDrag = L.drag.moved; L.drag = null; box.classList.remove('grab'); } });
-  // Кадр бүрт зургийг зорилт руу зөөлөн ойртуулна
-  L.tick = t => {
-    if (!L.img) return;
-    if (t - L.last > 2500 && !L.drag) {                                  // 2.5 сек юу ч хийгээгүй бол
-      L.tgt = Math.sin(t / 4200) * .6; L.ty = Math.sin(t / 6500) * .2;   // өөрөө аажуухан хоёр тийш харна
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (drag) {
+      L.wasDrag = drag.moved;
+      if (performance.now() - drag.t > 80) L.vx = L.vy = 0;             // зогсоод суллавал гулсахгүй
+      if (!drag.moved) {                                                 // 2 удаа хурдан дарвал томруулна
+        const t = performance.now();
+        if (t - lastTap < 300) { L.zoomAt(L.z > 1.2 ? 1 : 2.2, e.clientX, e.clientY); L.wasDrag = true; }
+        lastTap = t;
+      }
     }
-    L.cur += (L.tgt - L.cur) * .06; L.cy += (L.ty - L.cy) * .06;         // зөөлөн дагах
-    L.img.style.transform = `translate3d(${(-L.cur * L.mx).toFixed(1)}px,${(-L.cy * L.my).toFixed(1)}px,0) rotateY(${(L.cur * 2.5).toFixed(2)}deg)`;
+    if (!pts.size) { drag = null; pinch = null; box.classList.remove('grab'); }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  // Хулганы дугуйгаар томруулах
+  box.addEventListener('wheel', e => { e.preventDefault(); L.zoomAt(L.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, {passive:false});
+  // Кадр бүрт: суллаад гулсаж байвал аажмаар зогсооно (Google Maps шиг)
+  L.tick = () => {
+    if (!L.img || drag || (Math.abs(L.vx) < .1 && Math.abs(L.vy) < .1)) return;
+    L.x += L.vx; L.y += L.vy; L.vx *= .92; L.vy *= .92;                  // хурд 8%-иар буурна
+    L.clamp(); L.apply();
   };
   return L;
 }
 const lookStage = makeLook($('#stage')), lookLB = makeLook($('#lb'));
+if (!fine) $('#lbHint').textContent = '✋ Чирж хөдөлгөнө · 2 хуруугаар томруулна'; // утсан дээрх заавар
 // Нэг давталтаар хоёуланг нь шинэчилнэ (харагдаж байгаа үед л)
 (function loop(t){
   if ($('#lb').classList.contains('on')) lookLB.tick(t);
@@ -843,26 +876,6 @@ const lookStage = makeLook($('#stage')), lookLB = makeLook($('#lb'));
   requestAnimationFrame(loop);
 })(0);
 addEventListener('resize', () => { lookStage.layout(); lookLB.layout(); });
-// Утас хазайлгаж харах — gamma: зүүн/баруун хазайлт (градус)
-let gyroOn = false;
-function onTilt(e){
-  if (e.gamma == null) return;
-  const L = $('#lb').classList.contains('on') ? lookLB : lookStage;
-  L.tgt = clamp1(e.gamma / 25); L.ty = clamp1(((e.beta || 45) - 45) / 30); L.last = performance.now();
-}
-const gyroBtn = $('#gyroBtn');
-if (!fine && 'DeviceOrientationEvent' in window) gyroBtn.style.display = 'block'; // зөвхөн утсан дээр харуулна
-if (!fine) $('#lbHint').textContent = '⟷ Хуруугаараа чирж эргэн харна';     // утсан дээрх заавар
-gyroBtn.onclick = async e => {
-  e.stopPropagation();
-  try {
-    if (DeviceOrientationEvent.requestPermission) {                      // iPhone зөвшөөрөл асууна
-      if (await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
-    }
-    if (!gyroOn) addEventListener('deviceorientation', onTilt);
-    gyroOn = true; gyroBtn.textContent = '📱 Хазайлгаж харж байна'; toast('Утсаа зүүн, баруун тийш хазайлгаарай');
-  } catch { toast('Энэ төхөөрөмж дээр боломжгүй — хуруугаараа чирнэ үү'); }
-};
 
 // ================================================================
 // 6. ЗАГВАРЫН ЦОНХ — гадна / план / дотор
@@ -1021,7 +1034,7 @@ function buildIn(){
 const PV = (() => {
   const cv = $('#pano'), spotsEl = $('#pSpots');
   let gl = null, prog, U = {}, tex = null, ready = false, running = false;
-  let yaw = 0, pitch = 0, fov = 85, auto = true, last = 0, drag = null, gyro = null;
+  let yaw = 0, pitch = 0, fov = 85, auto = false, last = 0, drag = null, gyro = null;
   const pts = new Map(); let pinch0 = 0, fov0 = fov;
   const rad = a => a * Math.PI / 180;
   const api = {scene:null, want:null};
