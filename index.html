@@ -342,6 +342,19 @@ footer b{color:#fff}
 /* Гараар удирдахад тод хүрээ */
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 /* Хөдөлгөөн багасгах тохиргоотой хэрэглэгчдэд бүх хөдөлгөөнийг унтраана */
+/* ===== 16. ХОТХОНЫГ ТОЙРОН ХАРАХ ===== */
+/* 6 өнцгийн зургийг давхарлаж, чирэхэд солигдоно */
+.orbit{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#cfd8c4;margin-bottom:22px;cursor:ew-resize;touch-action:pan-y;user-select:none}
+.orbit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none}
+.orbit img.on{opacity:1}
+/* Заавар, сум, цэгүүд */
+.orbit .o-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(20,28,18,.72);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:30px;pointer-events:none;white-space:nowrap}
+.orbit .o-btn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:24px;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.orbit .o-prev{left:14px}.orbit .o-next{right:14px}
+.orbit .o-dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px 10px;border-radius:20px;background:rgba(20,28,18,.55)}
+.orbit .o-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45)}
+.orbit .o-dots button.act{background:var(--sun);transform:scale(1.25)}
+@media (max-width:700px){.orbit{aspect-ratio:4/3}.orbit .o-btn{width:40px;height:40px;font-size:20px}}
 /* ===== 15. 360° АЯЛАЛ ===== */
 #paneP{background:#111}
 /* Панорам зурах канвас — чирэхэд хуудас гүйлгэхгүй */
@@ -438,6 +451,13 @@ footer b{color:#fff}
     <span class="kicker">02 · Хотхон</span>
     <h2>Ногоон орчин, хүүхдэд ээлтэй хотхон</h2>
     <p>Спорт талбай, хүүхдийн тоглоомын талбай, ногоон зам, айл бүрт зогсоол. Хотхоны бүх дэд бүтэц бүрэн шийдэгдсэн.</p>
+  </div>
+  <!-- Хотхоныг тойрон харах: 6 өнцгийн агаарын зураг, чирэхэд эргэнэ -->
+  <div class="orbit reveal" id="orbit">
+    <div class="o-hint">⟷ Чирж хотхоныг тойрон хараарай</div>
+    <button class="o-btn o-prev" aria-label="Өмнөх өнцөг">‹</button>
+    <button class="o-btn o-next" aria-label="Дараагийн өнцөг">›</button>
+    <div class="o-dots"></div>
   </div>
   <!-- Зургийн цомог JavaScript-ээр нэмэгдэнэ -->
   <div class="reveal gallery" id="siteGallery"></div>
@@ -598,7 +618,7 @@ footer b{color:#fff}
 const GONH = 'Гонх — урд талын шилэн хаалт. Нарны дулааныг хуримтлуулж, хүйтэн агаар гэрт шууд орохоос хамгаална.';
 const MODELS = [
   {id:'h153', name:'Хувийн хаус 153.2 м²', short:'153.2 м²', type:'Хувийн хаус', area:'153.2', count:5, floorsN:2, beds:3, baths:2, garage:true,
-   cover:'h153-ex1', ex:['h153-ex1','h153-ex2','h153-ex3'],
+   cover:'h153-ex1', ex:['h153-ex1','h153-ex2','h153-ex3','h153-ex4','h153-ex5'],
    floors:[
     {label:'1 давхар', plan:'plan-h153-1f', rooms:[
       {n:'Зочны өрөө', x:80, y:55, imgs:['h153-in1','h153-in2','h153-in4']},
@@ -614,7 +634,7 @@ const MODELS = [
       {n:'Угаалгын өрөө', x:18, y:15},
       {n:'Шат', x:48, y:30}]}]},
   {id:'h142', name:'Хувийн хаус 142 м²', short:'142 м²', type:'Хувийн хаус', area:'142', count:4, floorsN:2, beds:3, baths:2, garage:true,
-   cover:'h142-ex1', ex:['h142-ex1','h142-ex2','h142-ex3'],
+   cover:'h142-ex1', ex:['h142-ex1','h142-ex2','h142-ex3','h142-ex4','h142-ex5'],
    floors:[
     {label:'1 давхар', plan:'plan-h142-1f', rooms:[
       {n:'Зочны өрөө', x:82, y:40, imgs:['h142-in2','h142-in3','h142-in5']},
@@ -630,7 +650,7 @@ const MODELS = [
       {n:'Угаалгын өрөө', x:52, y:27},
       {n:'Шат', x:40, y:16}]}]},
   {id:'t65', name:'Таунхаус 65 м²', short:'65 м²', type:'Таунхаус', area:'65', count:36, floorsN:2, beds:2, baths:1, garage:false,
-   cover:'t65-ex1', ex:['t65-ex1','t65-ex2','t65-ex3'],
+   cover:'t65-ex1', ex:['t65-ex1','t65-ex2','t65-ex3','t65-ex4','t65-ex5'],
    floors:[
     {label:'1 давхар', plan:'plan-t65-1f', rooms:[
       {n:'Зочны өрөө', x:45, y:62, imgs:['t65-in1','t65-in2','t65-in3']},
@@ -643,7 +663,7 @@ const MODELS = [
       {n:'Унтлагын өрөө', x:32, y:62, imgs:['t65-in5']},
       {n:'Шат', x:85, y:38}]}]},
   {id:'t54', name:'Таунхаус 54.3 м²', short:'54.3 м²', type:'Таунхаус', area:'54.3', count:20, floorsN:1, beds:1, baths:1, garage:false,
-   cover:'t54-ex1', ex:['t54-ex1','t54-ex2','t54-ex3'],
+   cover:'t54-ex1', ex:['t54-ex1','t54-ex2','t54-ex3','t54-ex4','t54-ex5'],
    // 360° панорамууд — Томьёо: u = зургийн өргөний хувь (0 зүүн … 1 баруун), v = өндрийн хувь
    //   yaw0 = орж ирэхэд харах чиглэл (u-аар); links = өөр өрөө рүү алхах цэгүүд
    pano:[
@@ -876,6 +896,40 @@ if (!fine) $('#lbHint').textContent = '✋ Чирж хөдөлгөнө · 2 ху
   requestAnimationFrame(loop);
 })(0);
 addEventListener('resize', () => { lookStage.layout(); lookLB.layout(); });
+
+// ================================================================
+// 5c. ХОТХОНЫГ ТОЙРОН ХАРАХ — Томьёо: чирсэн зай ÷ 60px = хэдэн өнцөг эргэх
+// ================================================================
+(() => {
+  const box = $('#orbit'), dots = box.querySelector('.o-dots'), N = 6;
+  let ix = 0, drag = null;
+  const frames = [];
+  for (let i = 1; i <= N; i++) {                                         // 6 зургийг давхарлана
+    const im = el('img'); im.src = img('site-orbit' + i); im.alt = 'Хотхон — өнцөг ' + i;
+    if (i > 1) im.loading = 'lazy';
+    box.insertBefore(im, box.firstChild); frames.push(im);
+    const d = el('button'); d.setAttribute('aria-label', 'Өнцөг ' + i); d.onclick = () => show(i - 1); dots.appendChild(d);
+  }
+  frames.forEach(f => box.insertBefore(f, box.querySelector('.o-hint')));  // зөв дарааллаар
+  function show(i){
+    ix = (i + N) % N;                                                    // тойрог
+    frames.forEach((f, j) => f.classList.toggle('on', j === ix));
+    [...dots.children].forEach((d, j) => d.classList.toggle('act', j === ix));
+  }
+  box.querySelector('.o-prev').onclick = () => show(ix - 1);
+  box.querySelector('.o-next').onclick = () => show(ix + 1);
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    drag = {x:e.clientX, ix}; box.setPointerCapture(e.pointerId);
+    box.querySelector('.o-hint').style.opacity = 0;                      // зааврыг нуух
+  });
+  box.addEventListener('pointermove', e => { if (drag) show(drag.ix - Math.round((e.clientX - drag.x) / 60)); }); // 60px тутамд 1 өнцөг
+  const up = () => drag = null;
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('dblclick', () => openLB(frames.map((f, j) => 'site-orbit' + (j + 1)), ix)); // 2 дарвал томоор
+  show(0);
+})();
+for (let i = 1; i <= 6; i++) caption['site-orbit' + i] = 'Хотхон — агаараас, өнцөг ' + i;
 
 // ================================================================
 // 6. ЗАГВАРЫН ЦОНХ — гадна / план / дотор
